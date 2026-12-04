@@ -25,7 +25,7 @@
   let userPaused = false;
   let figureVisible = false;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const turnDuration = 2500;
+  const turnDuration = 1000;
   const loopPause = 3000;
 
   function pause() {
