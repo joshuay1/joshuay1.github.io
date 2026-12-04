@@ -19,23 +19,9 @@ layout: default
           {% endunless %}
         {% endif %}
       </p>
-      {% if publication.pdf_url or publication.source_url or publication.apa or publication.bibtex %}
-        <nav class="publication-links" aria-label="Paper links">
-          {% if publication.pdf_url %}
-            {% assign pdf_url = publication.pdf_url %}
-            {% unless pdf_url contains '://' %}{% assign pdf_url = pdf_url | relative_url %}{% endunless %}
-            <a href="{{ pdf_url }}">Download PDF</a>
-          {% endif %}
-          {% if publication.source_url and publication.source_url != publication.pdf_url %}
-            <a href="{{ publication.source_url }}">
-              {%- if publication.arxiv -%}arXiv{%- elsif publication.doi -%}Published paper{%- else -%}Read the paper{%- endif -%}
-            </a>
-          {% endif %}
-          {% if publication.apa or publication.bibtex %}
-            <a href="#cite-this-paper">Cite this paper</a>
-          {% endif %}
-        </nav>
-      {% endif %}
+      {% unless page.paper_links_in_content %}
+        {% include papers/links.html %}
+      {% endunless %}
     </header>
 
     <div class="publication-text">
@@ -48,10 +34,16 @@ layout: default
       {{ content }}
     </div>
     {% if publication.apa or publication.bibtex %}
-      <section class="paper-citation" id="cite-this-paper" aria-labelledby="paper-citation-title">
+      <section
+        class="paper-citation{% if page.citation_style == 'plain' %} paper-citation-plain{% endif %}"
+        id="cite-this-paper"
+        aria-labelledby="paper-citation-title"
+      >
         <h2 id="paper-citation-title">Cite this paper</h2>
         {% if publication.apa %}
-          <p id="paper-citation-text">{{ publication.apa | escape }}</p>
+          <p id="paper-citation-text">
+            {% if publication.apa_html %}{{ publication.apa_html }}{% else %}{{ publication.apa | escape }}{% endif %}
+          </p>
           <button type="button" class="paper-copy-button" data-copy-target="paper-citation-text">Copy citation</button>
         {% endif %}
         {% if publication.bibtex %}

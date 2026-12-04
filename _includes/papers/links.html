@@ -1,0 +1,15 @@
+{% assign paper_links = site.data.publications[page.bibkey] %} {% if paper_links.pdf_url or paper_links.source_url or paper_links.apa or
+paper_links.bibtex %}
+<nav class="publication-links" aria-label="Paper links">
+  {% if paper_links.pdf_url %} {% assign pdf_url = paper_links.pdf_url %} {% unless pdf_url contains '://' %}{% assign pdf_url = pdf_url |
+  relative_url %}{% endunless %}
+  <a href="{{ pdf_url }}">Download PDF</a>
+  {% endif %} {% if paper_links.source_url and paper_links.source_url != paper_links.pdf_url %}
+  <a href="{{ paper_links.source_url }}">
+    {%- if paper_links.arxiv -%}arXiv{%- elsif paper_links.doi -%}Published paper{%- else -%}Read the paper{%- endif -%}
+  </a>
+  {% endif %} {% if paper_links.apa or paper_links.bibtex %}
+  <a href="#cite-this-paper">Cite this paper</a>
+  {% endif %}
+</nav>
+{% endif %}

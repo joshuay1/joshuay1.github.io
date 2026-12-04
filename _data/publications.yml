@@ -111,7 +111,9 @@ yang2026belief:
     - social simulation
     - deliberation
   apa: >-
-    Yang, J. C., Flechtner, M., Dailisan, D., & Bakker, M. A. (2026). Belief Engine: Making Agent Stance Auditable in LLM Deliberation. Accepted for publication in Advances in Neural Information Processing Systems (NeurIPS). https://arxiv.org/abs/2605.15343
+    Yang, J. C., Flechtner, M., Dailisan, D., & Bakker, M. A. (2026). Belief Engine: Making agent stance auditable in LLM deliberation. Advances in Neural Information Processing Systems (NeurIPS). Accepted for publication. https://arxiv.org/abs/2605.15343
+  apa_html: >-
+    Yang, J. C., Flechtner, M., Dailisan, D., &amp; Bakker, M. A. (2026). Belief Engine: Making agent stance auditable in LLM deliberation. <em>Advances in Neural Information Processing Systems (NeurIPS)</em>. Accepted for publication. <a href="https://arxiv.org/abs/2605.15343">https://arxiv.org/abs/2605.15343</a>
   bibtex: |-
     @inproceedings{yang2026belief,
       title     = {Belief Engine: Making Agent Stance Auditable in LLM Deliberation},

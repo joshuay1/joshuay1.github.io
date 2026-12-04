@@ -1,0 +1,132 @@
+<div class="be-public-overview" role="region" aria-label="Illustration and plain-language summary">
+  <section class="be-demo" id="belief-explorer" aria-label="Illustrative scripted conversation">
+    <p class="be-topic-sign"><span>Debate topic</span><strong>Should voting be compulsory?</strong></p>
+    <noscript><p>Enable JavaScript to explore the agents. The research summary and full scientific paper remain available below.</p></noscript>
+
+    <div data-be-interactive hidden>
+      <button class="be-accessible-play" type="button" data-be-play>Play illustration</button>
+      <figure class="be-figure" aria-labelledby="be-figure-caption">
+        <div class="be-legend">
+          <div class="be-agent-profile be-agent-a" data-be-speaker-profile="0">
+            <div class="be-agent-identity">
+              <svg class="be-avatar" viewBox="0 0 16 20" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+                <path fill="#c7dcd5" d="M2 18h12v2H2z" />
+                <path fill="#23423f" d="M5 1h6v1h2v7H3V3h2z" />
+                <path fill="#e9b98c" d="M4 5h8v6h-1v2H5v-2H4z" />
+                <path fill="#f5d4a9" d="M5 5h6v6H5z" />
+                <path fill="#23423f" d="M4 4h8v2H8V5H4zM5 7h2v1H5zM10 7h1v1h-1z" />
+                <path class="be-mouth-closed" fill="#b87862" d="M7 10h3v1H7z" />
+                <g class="be-mouth-open">
+                  <path fill="#603d34" d="M6 9h4v3H6z" />
+                  <path fill="#d48675" d="M7 11h2v1H7z" />
+                </g>
+                <path fill="#d7a174" d="M6 12h4v3H6z" />
+                <path fill="#176b68" d="M4 13h2v2h4v-2h2v1h2v5H2v-5h2z" />
+                <path fill="#338d80" d="M3 15h2v4H3zM11 14h1v5h-1z" />
+                <path fill="#eff5df" d="M6 14h4v2H6z" />
+                <path fill="#284c4b" d="M5 19h3v1H5zM9 19h3v1H9z" />
+              </svg>
+              <div class="be-agent-voice">
+                <span>━ Agent A<strong data-be-live="0"></strong><span class="be-score" data-be-score="0"></span></span>
+              </div>
+            </div>
+            <div class="be-speech-bubble"><p class="be-agent-speech" data-be-speech="0"></p></div>
+            <div class="be-quick-controls" data-be-parameters="0" role="group" aria-label="Agent A parameters"></div>
+          </div>
+          <div class="be-agent-profile be-agent-b" data-be-speaker-profile="1">
+            <div class="be-agent-identity">
+              <svg class="be-avatar" viewBox="0 0 16 20" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+                <path fill="#e6d1bf" d="M2 18h12v2H2z" />
+                <path fill="#49352d" d="M5 1h6v1h2v2h1v6h-2v2H4v-2H2V4h1V2h2z" />
+                <path fill="#b97d56" d="M4 5h8v6h-1v2H5v-2H4z" />
+                <path fill="#ce9567" d="M5 5h6v6H5z" />
+                <path fill="#49352d" d="M4 4h8v2h-2V5H8v1H4zM5 7h2v1H5zM10 7h1v1h-1z" />
+                <path class="be-mouth-closed" fill="#704938" d="M7 10h3v1H7z" />
+                <g class="be-mouth-open">
+                  <path fill="#3e2a24" d="M6 9h4v3H6z" />
+                  <path fill="#d48675" d="M7 11h2v1H7z" />
+                </g>
+                <path fill="#a86b49" d="M6 12h4v3H6z" />
+                <path fill="#aa3f2c" d="M4 13h2v2h4v-2h2v1h2v5H2v-5h2z" />
+                <path fill="#cd6d47" d="M3 15h2v4H3zM11 14h1v5h-1z" />
+                <path fill="#f1dcc0" d="M6 14h4v2H6z" />
+                <path fill="#603d34" d="M5 19h3v1H5zM9 19h3v1H9z" />
+              </svg>
+              <div class="be-agent-voice">
+                <span>┄ Agent B<strong data-be-live="1"></strong><span class="be-score" data-be-score="1"></span></span>
+              </div>
+            </div>
+            <div class="be-speech-bubble"><p class="be-agent-speech" data-be-speech="1"></p></div>
+            <div class="be-quick-controls" data-be-parameters="1" role="group" aria-label="Agent B parameters"></div>
+          </div>
+        </div>
+        <svg data-be-chart viewBox="0 0 720 320" role="img" aria-labelledby="be-chart-title be-chart-description">
+          <title id="be-chart-title">Stance after each conversation turn</title>
+          <desc id="be-chart-description">
+            Stance ranges from minus one, disagree, to plus one, agree. Select a turn below to inspect belief updates.
+          </desc>
+        </svg>
+        <figcaption id="be-figure-caption">
+          Scripted arguments and scores, not empirical results. In full simulations, LLM agents adapt their replies to each other’s arguments and
+          behaviour, allowing conversations and stance changes to evolve dynamically.
+        </figcaption>
+      </figure>
+
+      <details class="be-details" data-be-settings>
+        <summary>Starting views</summary>
+        <div class="be-agents" data-be-controls></div>
+        <button type="button" data-be-reset>Reset</button>
+      </details>
+      <details class="be-details" data-be-memory>
+        <summary>Arguments &amp; belief changes</summary>
+        <div class="be-step-control">
+          <label for="be-step"><output id="be-step-value" for="be-step">Turn 0 of 8</output></label>
+          <input id="be-step" type="range" min="0" max="8" step="1" value="0" aria-label="Conversation turn" />
+        </div>
+        <div class="be-agents be-inspectors" data-be-inspectors></div>
+        <p class="be-note">Stronger similar arguments replace weaker ones. <a href="#eq:belief-update">Read the update rule.</a></p>
+      </details>
+    </div>
+  </section>
+
+  <section class="be-summary" aria-labelledby="be-summary-title">
+    <p class="be-section-label" id="be-overview-title">Plain-language summary</p>
+    <h2 id="be-summary-title">How can we design AI agents whose opinion changes we can configure and audit?</h2>
+    <p>
+      When people discuss a controversial topic, they bring their own beliefs, experiences and memories into the conversation. Some readily change
+      their views when presented with new evidence, while others remain committed to their initial positions. Can we capture these differences in AI
+      agents?
+    </p>
+    <p>
+      We developed the <strong>Belief Engine</strong>, a framework that allows AI agents to form, maintain and revise their beliefs through
+      conversations. Agents start with different worldviews, represented by a collection of arguments supporting their initial positions. Two
+      configurable parameters shape how their beliefs evolve:
+    </p>
+    <ul>
+      <li><strong>Evidence uptake:</strong> How much weight does the agent give to new arguments and evidence?</li>
+      <li><strong>Prior anchoring:</strong> How strongly does the agent hold onto its initial beliefs?</li>
+    </ul>
+    <p>
+      During a conversation, each incoming message is broken down into individual arguments. The system evaluates whether each argument supports or
+      challenges the proposition under discussion, how convincing it is, and whether a similar argument already exists in the agent's memory. When two
+      arguments make essentially the same point, the stronger one is retained as active evidence. The other is archived.
+    </p>
+    <p>
+      The agent's position is then recalculated based on the arguments in its memory and its two belief-update parameters. Its updated position,
+      relevant memories and recent conversation inform what it says next. Every step is recorded, making the process auditable.
+    </p>
+    <p>
+      By replaying nearly 2,500 human deliberation trajectories, we find that people exhibit very different patterns of opinion change. Some respond
+      strongly to the arguments they encounter, others remain firmly anchored, and some change their minds in ways that the extracted evidence cannot
+      explain.
+    </p>
+    <p>
+      These findings have important implications for social simulation, public deliberation and collective decision-making. How we configure AI agents
+      can influence which perspectives persist, which arguments gain traction, and whether a group reaches consensus or remains divided. Making these
+      mechanisms explicit and auditable allows us to examine how such collective outcomes emerge.
+    </p>
+    <p><a href="#full-scientific-paper">Read the full paper</a>.</p>
+  </section>
+</div>
+<script defer src="{{ '/assets/js/belief-engine-model.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/belief-engine-demo.js' | relative_url }}"></script>
