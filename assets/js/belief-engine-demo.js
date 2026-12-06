@@ -69,14 +69,12 @@
     defaults.forEach((profile, index) => {
       const letter = index ? "B" : "A";
       $(`[data-be-parameters="${index}"]`).innerHTML = [
-        ["anchoring", "Prior anchoring", "How much initial arguments contribute", "a", "Flexible", "Anchored"],
-        ["uptake", "Evidence uptake", "How much later arguments contribute", "u", "Less open", "More open"],
+        ["anchoring", "Prior anchoring", "How much initial arguments contribute", "Anchor", "Flexible", "Anchored"],
+        ["uptake", "Evidence uptake", "How much later arguments contribute", "Uptake", "Less open", "More open"],
       ]
         .map(
-          ([parameter, label, help, symbol, low, high]) => `<div class="be-parameter">
-        <label for="be-${parameter}-${index}" title="${help}">${label} <em>${symbol}</em><output for="be-${parameter}-${index}">${profile[
-          parameter
-        ].toFixed(2)}</output></label>
+          ([parameter, label, help, shortLabel, low, high]) => `<div class="be-parameter">
+        <label for="be-${parameter}-${index}" title="${label}: ${help}">${shortLabel}</label>
         <div class="be-dial">
           <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
             ${Array.from({ length: 11 }, (_, tick) => {
@@ -94,7 +92,8 @@
             profile[parameter]
           }" aria-label="Agent ${letter}: ${label}" aria-describedby="be-${parameter}-${index}-hints be-dial-help" title="Drag up or right to increase; use arrow keys for fine adjustments.">
         </div>
-        <div class="be-range-hints" id="be-${parameter}-${index}-hints"><span>${low}</span><span>${high}</span></div>
+        <output for="be-${parameter}-${index}">${profile[parameter].toFixed(2)}</output>
+        <div class="be-range-hints" id="be-${parameter}-${index}-hints"><span>${label}</span><span>${low} → ${high}</span></div>
       </div>`
         )
         .join("");
@@ -104,25 +103,26 @@
         const letter = index ? "B" : "A";
         return `<fieldset class="be-agent-${letter.toLowerCase()}" data-agent="${index}">
         <legend>Agent ${letter}</legend>
-        <label for="be-worldview-${index}">Starting view</label>
-        <select id="be-worldview-${index}" data-worldview>
-          <option value="support" ${profile.worldview === "support" ? "selected" : ""}>Supportive</option>
-          <option value="oppose" ${profile.worldview === "oppose" ? "selected" : ""}>Opposed</option>
-          <option value="mixed">Mixed</option>
-          <option value="empty">Uncommitted</option>
-          <option value="custom" disabled>Custom</option>
-        </select>
+        <div class="be-worldviews" role="group" aria-label="Agent ${letter}: starting view">
+          ${[["support", "Agree"], ["oppose", "Disagree"], ["mixed", "Mixed"], ["empty", "No prior"]]
+            .map(([value, label]) => `<label class="be-worldview-choice">
+              <input type="radio" name="be-worldview-${index}" data-worldview value="${value}" ${profile.worldview === value ? "checked" : ""}>
+              <span>${label}</span></label>`).join("")}
+        </div>
+        <span class="be-custom-view" data-be-custom hidden>Custom starting view</span>
         <details class="be-seed-details"><summary>Edit arguments</summary>
           ${model.seeds
             .map(
-              (item, seedIndex) => `<div class="be-seed">
-            <label><input type="checkbox" data-seed="${seedIndex}" ${item.polarity > 0 === (profile.worldview === "support") ? "checked" : ""}> ${
+              (item, seedIndex) => `<div class="be-seed" role="group" aria-label="Argument ${item.id}">
+            <label><input type="checkbox" data-seed="${seedIndex}" ${item.polarity > 0 === (profile.worldview === "support") ? "checked" : ""}><span>${
               item.claim
-            }</label>
-            <div><label for="be-strength-${index}-${seedIndex}">Strength</label>
+            }</span></label>
+            <div class="be-strength-control"><label for="be-strength-${index}-${seedIndex}">Strength</label>
+              <button type="button" data-be-strength-step="-1" aria-label="Agent ${letter}: decrease argument ${item.id} strength">−</button>
               <input id="be-strength-${index}-${seedIndex}" data-strength="${seedIndex}" aria-label="Agent ${letter}, seed ${
                 item.id
-              } strength" type="number" min="0" max="1" step="0.01" value="${item.strength.toFixed(2)}"></div>
+              } strength" type="number" min="0" max="1" step="0.01" value="${item.strength.toFixed(2)}">
+              <button type="button" data-be-strength-step="1" aria-label="Agent ${letter}: increase argument ${item.id} strength">+</button></div>
           </div>`
             )
             .join("")}
@@ -130,6 +130,11 @@
       </fieldset>`;
       })
       .join("");
+  }
+
+  function markCustomView(fieldset) {
+    fieldset.querySelectorAll("[data-worldview]").forEach((choice) => { choice.checked = false; });
+    fieldset.querySelector("[data-be-custom]").hidden = false;
   }
 
   function profiles() {
@@ -322,10 +327,10 @@
       render();
       return;
     }
-    if (!target.closest("[data-agent]") || target.matches("select")) return;
+    if (!target.closest("[data-agent]") || target.matches("[data-worldview]")) return;
     if (target.matches("[data-strength]") && (!target.validity.valid || target.value === "")) return;
     pause();
-    if (target.matches("[data-seed], [data-strength]")) target.closest("fieldset").querySelector("select").value = "custom";
+    if (target.matches("[data-seed], [data-strength]")) markCustomView(target.closest("fieldset"));
     render();
   });
   root.addEventListener("change", (event) => {
@@ -333,6 +338,7 @@
     if (target.matches("[data-worldview]")) {
       pause();
       const fieldset = target.closest("fieldset");
+      fieldset.querySelector("[data-be-custom]").hidden = true;
       fieldset.querySelectorAll("[data-seed]").forEach((checkbox, index) => {
         checkbox.checked =
           target.value === "mixed" ||
@@ -345,11 +351,18 @@
       pause();
       const value = target.value === "" ? model.seeds[Number(target.dataset.strength)].strength : Number(target.value);
       target.value = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0)).toFixed(2);
-      target.closest("fieldset").querySelector("select").value = "custom";
+      markCustomView(target.closest("fieldset"));
       render();
     }
   });
   root.addEventListener("click", (event) => {
+    const strengthButton = event.target.closest("[data-be-strength-step]");
+    if (strengthButton) {
+      const input = strengthButton.closest(".be-strength-control").querySelector("[data-strength]");
+      const next = Number(input.value) + Number(strengthButton.dataset.beStrengthStep) * 0.05;
+      input.value = Math.max(0, Math.min(1, next)).toFixed(2);
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
     if (event.target.closest("[data-be-play]")) {
       userPaused = playing;
       if (playing) pause();
