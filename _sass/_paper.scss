@@ -624,45 +624,49 @@ html.paper-view .publication-text .be-demo {
     float: none;
     color: inherit;
   }
-  .be-quick-controls input[type="range"] {
-    appearance: none;
-    margin: 0;
-    height: 1.5rem;
-    min-height: 1.5rem;
-    background: transparent;
+  .be-dial {
+    position: relative;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: 0.15rem auto;
     color: var(--be-a);
-    cursor: pointer;
-    &::-webkit-slider-runnable-track {
-      height: 6px;
-      background: #d7e0da;
-      border-radius: 0;
+    svg {
+      width: 100%;
+      height: 100%;
     }
-    &::-moz-range-track {
-      height: 6px;
-      background: #d7e0da;
-      border-radius: 0;
+    [data-be-notch] {
+      fill: #d3dbd4;
     }
-    &::-webkit-slider-thumb {
-      appearance: none;
-      width: 12px;
-      height: 14px;
-      margin-top: -4px;
-      border: 0;
-      border-radius: 0;
-      background: currentColor;
-      box-shadow: 2px 2px 0 #203e3a;
+    [data-be-notch].is-active {
+      fill: currentColor;
     }
-    &::-moz-range-thumb {
-      width: 12px;
-      height: 14px;
-      border: 0;
-      border-radius: 0;
-      background: currentColor;
-      box-shadow: 2px 2px 0 #203e3a;
+    &:has(input:focus-visible) {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
     }
   }
-  .be-agent-b .be-quick-controls input[type="range"] {
+  .be-agent-b .be-dial {
     color: var(--be-b);
+  }
+  .be-quick-controls .be-dial input[type="range"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    margin: 0;
+    opacity: 0;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .be-dial-help {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .be-quick-controls .be-range-hints {
     display: flex;

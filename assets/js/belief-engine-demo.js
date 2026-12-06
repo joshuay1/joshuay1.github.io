@@ -77,9 +77,23 @@
         <label for="be-${parameter}-${index}" title="${help}">${label} <em>${symbol}</em><output for="be-${parameter}-${index}">${profile[
           parameter
         ].toFixed(2)}</output></label>
-        <input id="be-${parameter}-${index}" data-${parameter} type="range" min="0" max="1" step="0.05" value="${
-          profile[parameter]
-        }" aria-label="Agent ${letter}: ${label}" aria-describedby="be-${parameter}-${index}-hints" title="${help}">
+        <div class="be-dial">
+          <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+            ${Array.from({ length: 11 }, (_, tick) => {
+              const angle = ((-135 + tick * 27) * Math.PI) / 180;
+              return `<rect data-be-notch="${tick}" x="${Math.round(27 + 24 * Math.sin(angle))}" y="${Math.round(27 - 24 * Math.cos(angle))}" width="3" height="3"/>`;
+            }).join("")}
+            <path fill="#bbc9c0" d="M19 12h18v4h7v7h4v16h-4v6h-7v4H19v-4h-7v-6H8V23h4v-7h7z"/>
+            <path fill="#29433d" d="M18 9h20v4h6v7h4v16h-4v7h-6v4H18v-4h-6v-7H8V20h4v-7h6z"/>
+            <path fill="#f5f2dc" d="M20 12h16v4h6v6h3v12h-3v6h-6v4H20v-4h-6v-6h-3V22h3v-6h6z"/>
+            <path fill="#ddd9bf" d="M20 37h16v-4h6v-9h3v10h-3v6h-6v4H20v-4h-6v-6h6z"/>
+            <g data-be-needle><path fill="currentColor" d="M26 14h4v14h-4z"/></g>
+            <path fill="currentColor" d="M25 25h6v6h-6z"/>
+          </svg>
+          <input id="be-${parameter}-${index}" data-${parameter} type="range" min="0" max="1" step="0.05" value="${
+            profile[parameter]
+          }" aria-label="Agent ${letter}: ${label}" aria-describedby="be-${parameter}-${index}-hints be-dial-help" title="Drag up or right to increase; use arrow keys for fine adjustments.">
+        </div>
         <div class="be-range-hints" id="be-${parameter}-${index}-hints"><span>${low}</span><span>${high}</span></div>
       </div>`
         )
@@ -240,7 +254,13 @@
       histories = model.simulateConversation(profiles());
       root.querySelectorAll("[data-be-parameters]").forEach((parameters, index) => {
         parameters.querySelectorAll('input[type="range"]').forEach((input) => {
-          $(`output[for="${input.id}"]`).value = Number(input.value).toFixed(2);
+          const value = Number(input.value);
+          $(`output[for="${input.id}"]`).value = value.toFixed(2);
+          const dial = input.closest(".be-dial");
+          dial.querySelector("[data-be-needle]").setAttribute("transform", `rotate(${-135 + value * 270} 28 28)`);
+          dial.querySelectorAll("[data-be-notch]").forEach((notch) => {
+            notch.classList.toggle("is-active", Number(notch.dataset.beNotch) <= value * 10);
+          });
         });
       });
     }
@@ -248,6 +268,47 @@
     inspect();
     playbackStatus();
   }
+
+  // Keep the native range input for keyboard and assistive technology support.
+  // Pointer input uses a mixer-style drag; clicking the rim sets its angle directly.
+  let dialDrag = null;
+  function setDialValue(input, value) {
+    input.value = (Math.round(Math.max(0, Math.min(1, value)) * 20) / 20).toFixed(2);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  root.addEventListener("pointerdown", (event) => {
+    const input = event.target.closest(".be-dial input");
+    if (!input || event.button !== 0 || dialDrag) return;
+    event.preventDefault();
+    input.focus({ preventScroll: true });
+    input.setPointerCapture(event.pointerId);
+    dialDrag = { input, id: event.pointerId, x: event.clientX, y: event.clientY, value: Number(input.value), moved: false };
+  });
+  root.addEventListener("pointermove", (event) => {
+    if (!dialDrag || event.pointerId !== dialDrag.id) return;
+    const dx = event.clientX - dialDrag.x;
+    const dy = dialDrag.y - event.clientY;
+    if (Math.abs(dx) + Math.abs(dy) > 4) dialDrag.moved = true;
+    if (dialDrag.moved) setDialValue(dialDrag.input, dialDrag.value + (dx + dy) / 140);
+  });
+  root.addEventListener("pointerup", (event) => {
+    if (!dialDrag || event.pointerId !== dialDrag.id) return;
+    const { input, moved } = dialDrag;
+    if (!moved) {
+      const box = input.getBoundingClientRect();
+      const dx = event.clientX - box.left - box.width / 2;
+      const dy = event.clientY - box.top - box.height / 2;
+      if (Math.hypot(dx, dy) > 8) setDialValue(input, (Math.atan2(dx, -dy) * 180 / Math.PI + 135) / 270);
+    }
+    input.releasePointerCapture(event.pointerId);
+    dialDrag = null;
+  });
+  root.addEventListener("lostpointercapture", () => {
+    dialDrag = null;
+  });
+  root.addEventListener("pointercancel", () => {
+    dialDrag = null;
+  });
 
   root.addEventListener("input", (event) => {
     const target = event.target;
