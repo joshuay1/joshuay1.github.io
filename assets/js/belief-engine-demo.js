@@ -18,6 +18,21 @@
     { worldview: "support", uptake: 0.8, anchoring: 0.7 },
     { worldview: "oppose", uptake: 0.8, anchoring: 0.7 },
   ];
+  const temperamentIcons = {
+    open: '<path fill="#e3b64f" d="M6 3h6v2h2v6h-2v3H6v-3H4V5h2z"/><path fill="#fff1a4" d="M7 5h4v5H7z"/><path fill="#376654" d="M6 14h6v2H6zM7 16h4v2H7zM8 0h2v2H8zM0 7h2v2H0zM16 7h2v2h-2zM2 2h2v2H2zM14 2h2v2h-2z"/>',
+    stubborn:
+      '<path fill="#a56b48" d="M1 4h7v4H1zM10 4h7v4h-7zM0 10h4v4H0zM6 10h6v4H6zM14 10h4v4h-4z"/><path fill="#d3a67d" d="M1 4h7v1H1zM10 4h7v1h-7zM0 10h4v1H0zM6 10h6v1H6zM14 10h4v1h-4z"/>',
+    tuning: '<path fill="currentColor" d="M8 1h2v5h5v2h-5v5H8V8H3V6h5zM14 12h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/>',
+    custom: '<path fill="currentColor" d="M2 2h2v14H2zM8 2h2v14H8zM14 2h2v14h-2zM0 5h6v4H0zM6 10h6v4H6zM12 3h6v4h-6z"/>',
+  };
+
+  function showTemperament(index, kind) {
+    const badge = $(`[data-be-temperament="${index}"]`);
+    if (badge.dataset.mindset === kind) return;
+    const label = { open: "Open-minded", stubborn: "Stubborn", tuning: "Tuning…", custom: "Your settings" }[kind];
+    badge.dataset.mindset = kind;
+    badge.innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true" focusable="false" shape-rendering="crispEdges">${temperamentIcons[kind]}</svg><span>${label}</span>`;
+  }
   let histories = [];
   let selectedStep = 0;
   let playing = false;
@@ -25,8 +40,23 @@
   let userPaused = false;
   let figureVisible = false;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const turnDuration = 1000;
-  const loopPause = 3000;
+  const turnDuration = 750;
+  const loopPause = 1600;
+  const tuningDuration = 1000;
+  // Two 8.6-second scenes: tune, replay eight turns, hold, then swap roles.
+  const presets = [
+    [
+      { anchoring: 0.2, uptake: 1 },
+      { anchoring: 1, uptake: 0.1 },
+    ],
+    [
+      { anchoring: 1, uptake: 0.1 },
+      { anchoring: 0.2, uptake: 1 },
+    ],
+  ];
+  let automatic = true;
+  let presetIndex = 0;
+  let tuning = null;
 
   function pause() {
     clearTimeout(playbackTimer);
@@ -37,6 +67,8 @@
   function playbackStatus() {
     root.classList.toggle("is-playing", playing);
     $("[data-be-play]").textContent = playing ? "Pause illustration" : "Play illustration";
+    $("[data-be-auto]").hidden = automatic;
+    root.classList.toggle("is-tuning", Boolean(tuning) && automatic);
   }
 
   function resumeWhenVisible() {
@@ -52,17 +84,69 @@
 
   function advanceTurn() {
     if (!playing) return;
+    if (selectedStep === model.sequence.length && automatic) {
+      presetIndex = (presetIndex + 1) % presets.length;
+      startTuning();
+      return;
+    }
     selectedStep = selectedStep === model.sequence.length ? 0 : selectedStep + 1;
     render(false);
     playbackTimer = setTimeout(advanceTurn, selectedStep === model.sequence.length ? loopPause : turnDuration);
   }
 
   function play() {
+    if (playing) return;
     clearTimeout(playbackTimer);
-    if (selectedStep === model.sequence.length) selectedStep = 0;
     playing = true;
+    if (automatic && tuning) {
+      startTuning();
+      return;
+    }
     render(false);
-    playbackTimer = setTimeout(advanceTurn, turnDuration);
+    playbackTimer = setTimeout(advanceTurn, selectedStep === model.sequence.length ? loopPause : turnDuration);
+  }
+
+  function startTuning() {
+    tuning = { from: profiles(), started: performance.now() };
+    tuneFrame();
+  }
+
+  function tuneFrame() {
+    if (!playing || !automatic || !tuning) return;
+    const progress = Math.min(1, (performance.now() - tuning.started) / tuningDuration);
+    const eased = progress * progress * (3 - 2 * progress);
+    presets[presetIndex].forEach((profile, index) => {
+      ["anchoring", "uptake"].forEach((parameter) => {
+        const start = tuning.from[index][parameter];
+        $(`#be-${parameter}-${index}`).value = (start + (profile[parameter] - start) * eased).toFixed(2);
+      });
+    });
+    // Recompute with the real update rule as the knobs turn, including the full
+    // previous trajectory during transitions. Then replay from the new prior.
+    if (progress === 1) {
+      tuning = null;
+      selectedStep = 0;
+    }
+    render();
+    playbackTimer = setTimeout(progress === 1 ? advanceTurn : tuneFrame, progress === 1 ? turnDuration : 50);
+  }
+
+  function takeManualControl() {
+    automatic = false;
+    tuning = null;
+    pause();
+  }
+
+  function startAutomaticDemo() {
+    pause();
+    automatic = true;
+    userPaused = false;
+    presetIndex = 0;
+    selectedStep = 0;
+    tuning = {};
+    controls();
+    render();
+    resumeWhenVisible();
   }
 
   function controls() {
@@ -79,7 +163,9 @@
           <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
             ${Array.from({ length: 11 }, (_, tick) => {
               const angle = ((-135 + tick * 27) * Math.PI) / 180;
-              return `<rect data-be-notch="${tick}" x="${Math.round(27 + 24 * Math.sin(angle))}" y="${Math.round(27 - 24 * Math.cos(angle))}" width="3" height="3"/>`;
+              return `<rect data-be-notch="${tick}" x="${Math.round(27 + 24 * Math.sin(angle))}" y="${Math.round(
+                27 - 24 * Math.cos(angle)
+              )}" width="3" height="3"/>`;
             }).join("")}
             <path fill="#bbc9c0" d="M19 12h18v4h7v7h4v16h-4v6h-7v4H19v-4h-7v-6H8V23h4v-7h7z"/>
             <path fill="#29433d" d="M18 9h20v4h6v7h4v16h-4v7h-6v4H18v-4h-6v-7H8V20h4v-7h6z"/>
@@ -104,19 +190,27 @@
         return `<fieldset class="be-agent-${letter.toLowerCase()}" data-agent="${index}">
         <legend>Agent ${letter}</legend>
         <div class="be-worldviews" role="group" aria-label="Agent ${letter}: starting view">
-          ${[["support", "Agree"], ["oppose", "Disagree"], ["mixed", "Mixed"], ["empty", "No prior"]]
-            .map(([value, label]) => `<label class="be-worldview-choice">
+          ${[
+            ["support", "Agree"],
+            ["oppose", "Disagree"],
+            ["mixed", "Mixed"],
+            ["empty", "No prior"],
+          ]
+            .map(
+              ([value, label]) => `<label class="be-worldview-choice">
               <input type="radio" name="be-worldview-${index}" data-worldview value="${value}" ${profile.worldview === value ? "checked" : ""}>
-              <span>${label}</span></label>`).join("")}
+              <span>${label}</span></label>`
+            )
+            .join("")}
         </div>
         <span class="be-custom-view" data-be-custom hidden>Custom starting view</span>
         <details class="be-seed-details"><summary>Edit arguments</summary>
           ${model.seeds
             .map(
               (item, seedIndex) => `<div class="be-seed" role="group" aria-label="Argument ${item.id}">
-            <label><input type="checkbox" data-seed="${seedIndex}" ${item.polarity > 0 === (profile.worldview === "support") ? "checked" : ""}><span>${
-              item.claim
-            }</span></label>
+            <label><input type="checkbox" data-seed="${seedIndex}" ${
+              item.polarity > 0 === (profile.worldview === "support") ? "checked" : ""
+            }><span>${item.claim}</span></label>
             <div class="be-strength-control"><label for="be-strength-${index}-${seedIndex}">Strength</label>
               <button type="button" data-be-strength-step="-1" aria-label="Agent ${letter}: decrease argument ${item.id} strength">−</button>
               <input id="be-strength-${index}-${seedIndex}" data-strength="${seedIndex}" aria-label="Agent ${letter}, seed ${
@@ -133,7 +227,9 @@
   }
 
   function markCustomView(fieldset) {
-    fieldset.querySelectorAll("[data-worldview]").forEach((choice) => { choice.checked = false; });
+    fieldset.querySelectorAll("[data-worldview]").forEach((choice) => {
+      choice.checked = false;
+    });
     fieldset.querySelector("[data-be-custom]").hidden = false;
   }
 
@@ -236,9 +332,27 @@
     }
     histories.forEach((history, index) => {
       const state = history[selectedStep];
-      $(`[data-be-live="${index}"]`).textContent = stanceLabel(state.stance);
-      $(`[data-be-live="${index}"]`).dataset.stance = Math.abs(state.stance) < 0.1 ? "neutral" : state.stance > 0 ? "agree" : "disagree";
+      const meter = $(`[data-be-live="${index}"]`);
+      const previousStance = meter.getAttribute("aria-valuenow");
+      const stance = Math.max(-1, Math.min(1, state.stance));
+      meter.setAttribute("aria-valuenow", stance);
+      meter.setAttribute("aria-valuetext", `${stanceLabel(stance)} (${stanceValue(stance)})`);
+      meter.dataset.stance = Math.abs(stance) < 0.0005 ? "neutral" : stance > 0 ? "agree" : "disagree";
+      meter.style.setProperty("--stance-position", `${50 + stance * 50}%`);
+      meter.style.setProperty("--stance-start", `${50 + Math.min(0, stance) * 50}%`);
+      meter.style.setProperty("--stance-width", `${Math.abs(stance) * 50}%`);
+      if (previousStance !== String(stance) && selectedStep > 0 && !tuning && !reducedMotion.matches) {
+        meter
+          .querySelector(".be-stance-marker")
+          .animate([{ scale: "1" }, { scale: "1.5", offset: 0.45 }, { scale: "1" }], { duration: 350, easing: "steps(3, end)" });
+      }
       $(`[data-be-score="${index}"]`).textContent = stanceValue(state.stance);
+      const anchoring = Number($(`#be-anchoring-${index}`).value);
+      const uptake = Number($(`#be-uptake-${index}`).value);
+      showTemperament(
+        index,
+        tuning && automatic ? "tuning" : anchoring <= 0.3 && uptake >= 0.75 ? "open" : anchoring >= 0.75 && uptake <= 0.3 ? "stubborn" : "custom"
+      );
       const inspector = $(`[data-memory="${index ? "B" : "A"}"]`);
       const before = selectedStep ? history[selectedStep - 1] : { stance: 0, logOdds: 0 };
       inspector.querySelector("[data-update-values]").innerHTML = `<strong>${stanceLabel(before.stance)} (${stanceValue(
@@ -284,6 +398,8 @@
   root.addEventListener("pointerdown", (event) => {
     const input = event.target.closest(".be-dial input");
     if (!input || event.button !== 0 || dialDrag) return;
+    takeManualControl();
+    render(false);
     event.preventDefault();
     input.focus({ preventScroll: true });
     input.setPointerCapture(event.pointerId);
@@ -303,10 +419,11 @@
       const box = input.getBoundingClientRect();
       const dx = event.clientX - box.left - box.width / 2;
       const dy = event.clientY - box.top - box.height / 2;
-      if (Math.hypot(dx, dy) > 8) setDialValue(input, (Math.atan2(dx, -dy) * 180 / Math.PI + 135) / 270);
+      if (Math.hypot(dx, dy) > 8) setDialValue(input, ((Math.atan2(dx, -dy) * 180) / Math.PI + 135) / 270);
     }
     input.releasePointerCapture(event.pointerId);
     dialDrag = null;
+    resumeWhenVisible();
   });
   root.addEventListener("lostpointercapture", () => {
     dialDrag = null;
@@ -324,19 +441,21 @@
       return;
     }
     if (target.matches("[data-uptake], [data-anchoring]")) {
+      takeManualControl();
       render();
+      resumeWhenVisible();
       return;
     }
     if (!target.closest("[data-agent]") || target.matches("[data-worldview]")) return;
     if (target.matches("[data-strength]") && (!target.validity.valid || target.value === "")) return;
-    pause();
+    takeManualControl();
     if (target.matches("[data-seed], [data-strength]")) markCustomView(target.closest("fieldset"));
     render();
   });
   root.addEventListener("change", (event) => {
     const target = event.target;
     if (target.matches("[data-worldview]")) {
-      pause();
+      takeManualControl();
       const fieldset = target.closest("fieldset");
       fieldset.querySelector("[data-be-custom]").hidden = true;
       fieldset.querySelectorAll("[data-seed]").forEach((checkbox, index) => {
@@ -348,7 +467,7 @@
       render();
     }
     if (target.matches("[data-strength]")) {
-      pause();
+      takeManualControl();
       const value = target.value === "" ? model.seeds[Number(target.dataset.strength)].strength : Number(target.value);
       target.value = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0)).toFixed(2);
       markCustomView(target.closest("fieldset"));
@@ -356,6 +475,7 @@
     }
   });
   root.addEventListener("click", (event) => {
+    if (event.target.closest("[data-be-auto]")) startAutomaticDemo();
     const strengthButton = event.target.closest("[data-be-strength-step]");
     if (strengthButton) {
       const input = strengthButton.closest(".be-strength-control").querySelector("[data-strength]");
@@ -369,10 +489,7 @@
       else play();
     }
     if (event.target.closest("[data-be-reset]")) {
-      pause();
-      selectedStep = 0;
-      controls();
-      render();
+      startAutomaticDemo();
     }
   });
   root.addEventListener(
@@ -388,6 +505,7 @@
     else resumeWhenVisible();
   });
   controls();
+  if (!reducedMotion.matches) tuning = {};
   render();
   $("[data-be-interactive]").hidden = false;
   chart();

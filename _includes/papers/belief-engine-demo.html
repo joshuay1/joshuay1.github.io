@@ -30,8 +30,24 @@
                 <path fill="#284c4b" d="M5 19h3v1H5zM9 19h3v1H9z" />
               </svg>
               <div class="be-agent-voice">
-                <span class="be-agent-name">Agent A</span>
-                <div class="be-agent-position"><strong data-be-live="0"></strong><span class="be-score" data-be-score="0"></span></div>
+                <span class="be-agent-name">Agent A<span class="be-agent-temperament" data-be-temperament="0"></span></span>
+                <div class="be-agent-position">
+                  <div
+                    class="be-stance-meter"
+                    data-be-live="0"
+                    role="meter"
+                    aria-label="Agent A stance"
+                    aria-valuemin="-1"
+                    aria-valuemax="1"
+                    aria-valuenow="0"
+                  >
+                    <div class="be-stance-labels" aria-hidden="true"><span>Disagree</span><span>Agree</span></div>
+                    <div class="be-stance-track" aria-hidden="true">
+                      <span class="be-stance-fill"></span><span class="be-stance-zero"></span><span class="be-stance-marker"></span>
+                    </div>
+                  </div>
+                  <span class="be-score" data-be-score="0" aria-hidden="true"></span>
+                </div>
               </div>
             </div>
             <div class="be-speech-bubble"><p class="be-agent-speech" data-be-speech="0"></p></div>
@@ -57,8 +73,24 @@
                 <path fill="#603d34" d="M5 19h3v1H5zM9 19h3v1H9z" />
               </svg>
               <div class="be-agent-voice">
-                <span class="be-agent-name">Agent B</span>
-                <div class="be-agent-position"><strong data-be-live="1"></strong><span class="be-score" data-be-score="1"></span></div>
+                <span class="be-agent-name">Agent B<span class="be-agent-temperament" data-be-temperament="1"></span></span>
+                <div class="be-agent-position">
+                  <div
+                    class="be-stance-meter"
+                    data-be-live="1"
+                    role="meter"
+                    aria-label="Agent B stance"
+                    aria-valuemin="-1"
+                    aria-valuemax="1"
+                    aria-valuenow="0"
+                  >
+                    <div class="be-stance-labels" aria-hidden="true"><span>Disagree</span><span>Agree</span></div>
+                    <div class="be-stance-track" aria-hidden="true">
+                      <span class="be-stance-fill"></span><span class="be-stance-zero"></span><span class="be-stance-marker"></span>
+                    </div>
+                  </div>
+                  <span class="be-score" data-be-score="1" aria-hidden="true"></span>
+                </div>
               </div>
             </div>
             <div class="be-speech-bubble"><p class="be-agent-speech" data-be-speech="1"></p></div>
@@ -72,6 +104,7 @@
           </desc>
         </svg>
         <figcaption id="be-figure-caption">
+          <button class="be-auto-replay" type="button" data-be-auto hidden>Replay auto demo</button>
           Scripted arguments and scores, not empirical results. In full simulations, LLM agents adapt their replies to each other’s arguments and
           behaviour, allowing conversations and stance changes to evolve dynamically.
         </figcaption>
