@@ -328,51 +328,13 @@ html.paper-view .publication-text .be-demo {
   margin: 0;
   background: transparent;
 
-  .be-topic-sign {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.15rem 0.6rem;
-    width: fit-content;
-    max-width: 100%;
-    margin: 0 auto 0.85rem;
-    padding: 0.3rem 0.65rem;
-    background: #f6f0df;
-    border: 2px solid #60766a;
-    box-shadow: 2px 2px 0 #d3ddd5;
+  .be-simulation-label {
+    margin: 0 0 1rem;
     text-align: center;
-    span {
-      color: #53675c;
-      font:
-        0.55rem/1.3 ui-monospace,
-        monospace;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-    strong {
-      color: #293e34;
-      font-size: 0.8rem;
-      font-weight: 600;
-      line-height: 1.35;
-    }
-    &::before,
-    &::after {
-      content: "";
-      position: absolute;
-      top: 100%;
-      margin-top: 2px;
-      width: 4px;
-      height: 4px;
-      background: #60766a;
-    }
-    &::before {
-      left: 1rem;
-    }
-    &::after {
-      right: 1rem;
-    }
+    color: #53675c;
+    font:
+      1.4rem/1.1 "News Pixel",
+      monospace;
   }
 
   .be-accessible-play:not(:focus) {
@@ -594,8 +556,22 @@ html.paper-view .publication-text .be-demo {
       color: #555;
     }
   }
-  .is-tuning .be-dial {
-    filter: drop-shadow(2px 2px 0 #e1b85d);
+  .be-parameter.is-adjusting {
+    label {
+      background: #fff0b7;
+      color: #71511b;
+    }
+    .be-dial {
+      filter: drop-shadow(2px 2px 0 #e1b85d);
+    }
+    output {
+      color: #71511b;
+    }
+    output::after {
+      content: attr(data-direction);
+      position: absolute;
+      margin-left: 0.15rem;
+    }
   }
   .be-auto-replay {
     font:
@@ -716,6 +692,10 @@ html.paper-view .publication-text .be-demo {
     margin: 0 0 0.15rem;
     font: inherit;
     cursor: pointer;
+    line-height: 1.1;
+    span {
+      display: block;
+    }
   }
   .be-quick-controls output {
     display: block;
@@ -1221,7 +1201,7 @@ html.paper-view .publication-text .be-demo {
       gap: 1rem;
     }
     .be-agent-profile {
-      padding-bottom: 11rem;
+      padding-bottom: 5rem;
     }
     .be-agent-a .be-speech-bubble,
     .be-agent-b .be-speech-bubble {
@@ -1231,7 +1211,7 @@ html.paper-view .publication-text .be-demo {
       right: auto;
       width: calc(100% - 1rem);
       margin: 0;
-      min-height: 9.5rem;
+      min-height: 3.5rem;
     }
     .be-speech-bubble::after {
       display: none;
@@ -1248,14 +1228,14 @@ html.paper-view .publication-text .be-demo {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1rem;
-      padding-bottom: 9rem;
+      padding-bottom: 5rem;
     }
     .be-agent-profile {
       position: static;
       padding: 0.25rem;
     }
     .be-agent-profile {
-      grid-template-columns: 44px minmax(24px, 1fr) 44px;
+      grid-template-columns: 52px minmax(24px, 1fr) 52px;
       gap: 0.3rem 0;
       padding: 0;
     }
@@ -1276,13 +1256,28 @@ html.paper-view .publication-text .be-demo {
     .be-agent-b .be-speech-bubble {
       left: 0;
       width: 100%;
-      min-height: 7.5rem;
+      min-height: 3.5rem;
     }
     .be-quick-controls label {
       flex-wrap: wrap;
     }
     .be-step-control label {
       font-size: 0.9rem;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .be-agent-profile {
+      grid-template-columns: 44px minmax(24px, 1fr) 44px;
+    }
+    .be-parameter {
+      font-size: 0.75rem;
+    }
+    .be-stance-labels {
+      font-size: 0.8rem;
+    }
+    .be-agent-temperament {
+      min-height: 42px;
     }
   }
 

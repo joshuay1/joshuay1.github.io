@@ -14,9 +14,21 @@
     if (magnitude < 0.6) return value < 0 ? "Disagree" : "Agree";
     return `Strongly ${direction}`;
   };
+  // Display-only conversational cues. The inspector retains the scored fixtures;
+  // these short replies are not themselves evaluated as evidence.
+  const dialogue = [
+    "Here’s how I see it…",
+    "I see your point, but…",
+    "What about this?",
+    "I agree, but…",
+    "There’s another angle…",
+    "Let me think about that…",
+    "Does that make sense?",
+    "I see what you mean…",
+  ];
   const defaults = [
-    { worldview: "support", uptake: 0.8, anchoring: 0.7 },
-    { worldview: "oppose", uptake: 0.8, anchoring: 0.7 },
+    { worldview: "support", uptake: 0.8, anchoring: 1 },
+    { worldview: "oppose", uptake: 0.8, anchoring: 1 },
   ];
   const temperamentIcons = {
     open: '<path fill="#e3b64f" d="M6 3h6v2h2v6h-2v3H6v-3H4V5h2z"/><path fill="#fff1a4" d="M7 5h4v5H7z"/><path fill="#376654" d="M6 14h6v2H6zM7 16h4v2H7zM8 0h2v2H8zM0 7h2v2H0zM16 7h2v2h-2zM2 2h2v2H2zM14 2h2v2h-2z"/>',
@@ -29,7 +41,7 @@
   function showTemperament(index, kind) {
     const badge = $(`[data-be-temperament="${index}"]`);
     if (badge.dataset.mindset === kind) return;
-    const label = { open: "Open-minded", stubborn: "Stubborn", tuning: "Tuning…", custom: "Your settings" }[kind];
+    const label = { open: "Open to evidence", stubborn: "Stubborn", tuning: "Tuning…", custom: "Your settings" }[kind];
     badge.dataset.mindset = kind;
     badge.innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true" focusable="false" shape-rendering="crispEdges">${temperamentIcons[kind]}</svg><span>${label}</span>`;
   }
@@ -43,15 +55,16 @@
   const turnDuration = 750;
   const loopPause = 1600;
   const tuningDuration = 1000;
+  // Both agents start with strong opposing priors; the scenes swap evidence uptake.
   // Two 8.6-second scenes: tune, replay eight turns, hold, then swap roles.
   const presets = [
     [
-      { anchoring: 0.2, uptake: 1 },
+      { anchoring: 1, uptake: 1 },
       { anchoring: 1, uptake: 0.1 },
     ],
     [
       { anchoring: 1, uptake: 0.1 },
-      { anchoring: 0.2, uptake: 1 },
+      { anchoring: 1, uptake: 1 },
     ],
   ];
   let automatic = true;
@@ -153,12 +166,15 @@
     defaults.forEach((profile, index) => {
       const letter = index ? "B" : "A";
       $(`[data-be-parameters="${index}"]`).innerHTML = [
-        ["anchoring", "Prior anchoring", "How much initial arguments contribute", "Anchor", "Flexible", "Anchored"],
-        ["uptake", "Evidence uptake", "How much later arguments contribute", "Uptake", "Less open", "More open"],
+        ["anchoring", "Prior anchoring", "How much initial arguments contribute", "Prior anchoring", "Flexible", "Anchored"],
+        ["uptake", "Evidence uptake", "How much later arguments contribute", "Evidence uptake", "Less open", "More open"],
       ]
         .map(
           ([parameter, label, help, shortLabel, low, high]) => `<div class="be-parameter">
-        <label for="be-${parameter}-${index}" title="${label}: ${help}">${shortLabel}</label>
+        <label for="be-${parameter}-${index}" title="${label}: ${help}">${shortLabel
+          .split(" ")
+          .map((word) => `<span>${word}</span>`)
+          .join(" ")}</label>
         <div class="be-dial">
           <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
             ${Array.from({ length: 11 }, (_, tick) => {
@@ -315,7 +331,7 @@
         .at(-1);
       const speaking = current && current.speaker === index;
       $(`[data-be-speaker-profile="${index}"]`).classList.toggle("is-speaking", Boolean(speaking));
-      $(`[data-be-speech="${index}"]`).textContent = lastLine ? lastLine.claim : "…";
+      $(`[data-be-speech="${index}"]`).textContent = lastLine ? dialogue[model.sequence.indexOf(lastLine)] : "…";
     });
     // Preserve disclosure state while updating their contents, including keyboard focus.
     if (!$("[data-be-inspectors]").children.length) {
@@ -351,7 +367,13 @@
       const uptake = Number($(`#be-uptake-${index}`).value);
       showTemperament(
         index,
-        tuning && automatic ? "tuning" : anchoring <= 0.3 && uptake >= 0.75 ? "open" : anchoring >= 0.75 && uptake <= 0.3 ? "stubborn" : "custom"
+        tuning && automatic && tuning.from?.[index].uptake !== presets[presetIndex][index].uptake
+          ? "tuning"
+          : uptake >= 0.75
+            ? "open"
+            : anchoring >= 0.75 && uptake <= 0.3
+              ? "stubborn"
+              : "custom"
       );
       const inspector = $(`[data-memory="${index ? "B" : "A"}"]`);
       const before = selectedStep ? history[selectedStep - 1] : { stance: 0, logOdds: 0 };
@@ -383,6 +405,16 @@
         });
       });
     }
+    root.querySelectorAll("[data-be-parameters]").forEach((parameters, index) => {
+      parameters.querySelectorAll('input[type="range"]').forEach((input) => {
+        const parameter = input.hasAttribute("data-anchoring") ? "anchoring" : "uptake";
+        const start = tuning?.from?.[index][parameter];
+        const target = presets[presetIndex][index][parameter];
+        const adjusting = automatic && tuning && start !== undefined && start !== target;
+        input.closest(".be-parameter").classList.toggle("is-adjusting", Boolean(adjusting));
+        $(`output[for="${input.id}"]`).dataset.direction = adjusting ? (target > start ? "↑" : "↓") : "";
+      });
+    });
     chart();
     inspect();
     playbackStatus();

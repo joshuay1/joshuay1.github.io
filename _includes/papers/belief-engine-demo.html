@@ -1,6 +1,6 @@
 <div class="be-public-overview" role="region" aria-label="Illustration and plain-language summary">
-  <section class="be-demo" id="belief-explorer" aria-label="Illustrative scripted conversation">
-    <p class="be-topic-sign"><span>Debate topic</span><strong>Should voting be compulsory?</strong></p>
+  <section class="be-demo" id="belief-explorer" aria-label="Illustrative deliberation simulation">
+    <p class="be-simulation-label">Simulating deliberation</p>
     <noscript><p>Enable JavaScript to explore the agents. The research summary and full scientific paper remain available below.</p></noscript>
 
     <div data-be-interactive hidden>
@@ -105,8 +105,8 @@
         </svg>
         <figcaption id="be-figure-caption">
           <button class="be-auto-replay" type="button" data-be-auto hidden>Replay auto demo</button>
-          Scripted arguments and scores, not empirical results. In full simulations, LLM agents adapt their replies to each other’s arguments and
-          behaviour, allowing conversations and stance changes to evolve dynamically.
+          Scripted dialogue and scores, not empirical results. The short replies stand in for the arguments below. In full simulations, LLM agents
+          adapt their replies to each other’s arguments and behaviour, allowing conversations and stance changes to evolve dynamically.
         </figcaption>
       </figure>
 
@@ -132,36 +132,44 @@
     <h2 id="be-summary-title">How can we design AI agents whose opinion changes we can configure and audit?</h2>
     <p>
       When people discuss a controversial topic, they bring their own beliefs, experiences and memories into the conversation. Some readily change
-      their views when presented with new evidence, while others remain committed to their initial positions. Can we capture these differences in AI
-      agents?
+      their views when presented with new evidence, while others remain committed to their initial positions. Can we design AI agents that change
+      their minds in more realistic, human-like ways?
     </p>
     <p>
       We developed the <strong>Belief Engine</strong>, a framework that allows AI agents to form, maintain and revise their beliefs through
-      conversations. Agents start with different worldviews, represented by a collection of arguments supporting their initial positions. Two
-      configurable parameters shape how their beliefs evolve:
+      conversations. Inspired by Bayesian reasoning, it combines prior beliefs with updates from new evidence. Agents start with different worldviews,
+      represented by a collection of arguments supporting their initial positions. Two configurable parameters shape how their beliefs evolve:
     </p>
     <ul>
       <li><strong>Evidence uptake:</strong> How much weight does the agent give to new arguments and evidence?</li>
       <li><strong>Prior anchoring:</strong> How strongly does the agent hold onto its initial beliefs?</li>
     </ul>
+    <p>Each conversation turn follows a series of steps:</p>
+    <ul>
+      <li><strong>Extract arguments:</strong> Break the incoming message into individual claims.</li>
+      <li><strong>Judge evidence:</strong> Assess whether each claim supports or challenges the topic under discussion and score its strength.</li>
+      <li>
+        <strong>Update memory:</strong> Store each argument with its direction, strength and source. If two arguments make essentially the same point
+        on the same side, keep the stronger one as active evidence and archive the other.
+      </li>
+      <li><strong>Update the opinion:</strong> Recalculate the agent's stance from its active arguments, evidence uptake and prior anchoring.</li>
+      <li><strong>Retrieve memories:</strong> Select strong arguments from both sides, in proportion to the active evidence in memory.</li>
+      <li><strong>Formulate a response:</strong> Use the updated stance, retrieved arguments and recent conversation to generate the next reply.</li>
+    </ul>
+    <p>Every step is recorded, so we can inspect which arguments were retained, how they affected the stance and what informed the next response.</p>
     <p>
-      During a conversation, each incoming message is broken down into individual arguments. The system evaluates whether each argument supports or
-      challenges the proposition under discussion, how convincing it is, and whether a similar argument already exists in the agent's memory. When two
-      arguments make essentially the same point, the stronger one is retained as active evidence. The other is archived.
+      We evaluated this approach using <strong>DEBATE</strong>, a dataset of human discussions with opinions recorded before and after deliberation.
+      Replaying the arguments received by nearly 2,500 participants, the Belief Engine reconstructed opinion changes well for those who moved in the
+      direction of the extracted evidence. But these participants were a minority in this experiment: most kept their initial opinions, and others
+      moved against the extracted evidence or encountered weak or mixed evidence. Improvements across the full dataset were therefore modest. These
+      results show where evidence-based updating helps explain opinion change; they do not establish that it captures everyone's thinking or can
+      predict in advance who will follow the evidence.
     </p>
     <p>
-      The agent's position is then recalculated based on the arguments in its memory and its two belief-update parameters. Its updated position,
-      relevant memories and recent conversation inform what it says next. Every step is recorded, making the process auditable.
-    </p>
-    <p>
-      By replaying nearly 2,500 human deliberation trajectories, we find that people exhibit very different patterns of opinion change. Some respond
-      strongly to the arguments they encounter, others remain firmly anchored, and some change their minds in ways that the extracted evidence cannot
-      explain.
-    </p>
-    <p>
-      These findings have important implications for social simulation, public deliberation and collective decision-making. How we configure AI agents
-      can influence which perspectives persist, which arguments gain traction, and whether a group reaches consensus or remains divided. Making these
-      mechanisms explicit and auditable allows us to examine how such collective outcomes emerge.
+      The framework offers a way to design more realistic social simulations by representing different responses to arguments: agents can be receptive
+      to new evidence, strongly anchored in their initial views, or somewhere in between. It does not reproduce the full complexity of human thought.
+      Instead, its explicit, configurable and auditable update process lets us study how different ways of weighing prior beliefs and new evidence
+      shape conversations and collective outcomes.
     </p>
     <p><a href="#full-scientific-paper">Read the full paper</a>.</p>
   </section>

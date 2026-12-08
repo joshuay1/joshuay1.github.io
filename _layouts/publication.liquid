@@ -11,12 +11,16 @@ layout: default
       <h1 itemprop="headline">{{ publication.title }}</h1>
       <p class="publication-authors" itemprop="author">{{ publication.author_text }}</p>
       <p class="publication-venue">
-        {{ publication.venue }}
-        {% if publication.year %}
-          {% unless publication.venue contains publication.year %}
-            {% if publication.venue %} · {% endif -%}
-            {{- publication.year }}
-          {% endunless %}
+        {% if page.venue_display %}
+          {{ page.venue_display | escape }}
+        {% else %}
+          {{ publication.venue }}
+          {% if publication.year %}
+            {% unless publication.venue contains publication.year %}
+              {% if publication.venue %} · {% endif -%}
+              {{- publication.year }}
+            {% endunless %}
+          {% endif %}
         {% endif %}
       </p>
       {% unless page.paper_links_in_content %}

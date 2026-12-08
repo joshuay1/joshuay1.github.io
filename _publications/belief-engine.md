@@ -7,6 +7,7 @@ keywords: "multi-agent LLM deliberation, belief dynamics, stance updating, socia
 full_paper: true
 paper_links_in_content: true
 citation_style: plain
+venue_display: "NeurIPS 2026 · Wed 9 Dec, 3 pm CET · Palais des congrès Poster Hall"
 ---
 
 {% include papers/belief-engine-demo.html %}
