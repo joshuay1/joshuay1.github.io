@@ -367,7 +367,7 @@
       const uptake = Number($(`#be-uptake-${index}`).value);
       showTemperament(
         index,
-        tuning && automatic && tuning.from?.[index].uptake !== presets[presetIndex][index].uptake
+        tuning && automatic && tuning.from && tuning.from[index].uptake !== presets[presetIndex][index].uptake
           ? "tuning"
           : uptake >= 0.75
             ? "open"
@@ -408,7 +408,7 @@
     root.querySelectorAll("[data-be-parameters]").forEach((parameters, index) => {
       parameters.querySelectorAll('input[type="range"]').forEach((input) => {
         const parameter = input.hasAttribute("data-anchoring") ? "anchoring" : "uptake";
-        const start = tuning?.from?.[index][parameter];
+        const start = tuning && tuning.from ? tuning.from[index][parameter] : undefined;
         const target = presets[presetIndex][index][parameter];
         const adjusting = automatic && tuning && start !== undefined && start !== target;
         input.closest(".be-parameter").classList.toggle("is-adjusting", Boolean(adjusting));
