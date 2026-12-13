@@ -29,13 +29,13 @@ My **PhD at ETH Zurich 🇨🇭** began with **AI–Human collaboration**, devel
 With a background in Computer Science, I draw on Complex Systems, Computational Social Choice, and Human-AI Interaction, including LLM agent-based simulations. I am also an affiliated researcher at the [Collective Intelligence Project](https://www.cip.org/).
 
 <aside class="thesis-callout" aria-labelledby="thesis-opportunity-title" markdown="1">
-<h2 id="thesis-opportunity-title">Work with us on AI oversight with Apertus</h2>
+<h2 id="thesis-opportunity-title">Open Book Apertus</h2>
 
-Join me and **Prof. Michiel Bakker at MIT** to work on independent AI oversight, contributing to the technical and governance tools called for by [Pacing the Frontier](https://www.pacingthefrontier.com/). There’s room to **build tools and run experiments** or explore questions in **AI safety, security and governance**. We welcome students, especially at **ETH Zurich or EPFL**, and research collaborators. This could be a master’s thesis or a research project together.
+Can we trace a result in a model’s technical report back to the exact checkpoint and evaluation run that produced it? I’m coordinating a collaboration between the **Apertus team at ETH Zurich** and **Prof. Michiel Bakker’s group at MIT** to help auditors do just that.
 
-**We are actively seeking funding to support this international research collaboration on AI oversight and safety.**
+We’re looking for **two MSc students** to join the Apertus team as **paid research assistants** for six months.
 
-[See the project and get in touch →]({{ '/ai-oversight-thesis/' | relative_url }})
+[Explore the project and apply →]({{ '/ai-oversight-thesis/' | relative_url }})
 
 </aside>
 

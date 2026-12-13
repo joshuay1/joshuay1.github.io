@@ -1,78 +1,51 @@
 ---
 layout: page
-title: "AI oversight with Apertus"
+title: "Open Book Apertus"
 permalink: /ai-oversight-thesis/
-description: "Work on AI oversight through LLM engineering or research in AI safety, security and governance. Open to students and research collaborators."
+description: "What do AI developers need to record so that independent auditors can verify claims about a model release?"
 nav: false
 ---
 
 <div class="thesis-intro" markdown="1">
-<p class="thesis-eyebrow">Research opportunities · ETH Zurich &amp; EPFL · MIT collaboration</p>
+<p class="thesis-eyebrow">ETH Zurich · MIT</p>
 
-**Interested in building AI systems that help us keep other AI systems accountable?**
+**We’re hiring two paid research assistants** to join the Apertus team at ETH Zurich for six months, starting in December 2026 or January 2027.
 
-I’m looking for students and collaborators to work with me and **Prof. Michiel Bakker at MIT** on AI oversight, starting with **Apertus**. This could be your master’s thesis, or a research project we build and publish papers on together.
+I’m coordinating Open Book Apertus and will supervise both students together with [Prof. Michiel Bakker](https://miba.dev/) at MIT.
+
+[Read the full role description](https://ischlag.github.io/student-roles/open-book-apertus/) · [Apply now →](https://docs.google.com/forms/d/e/1FAIpQLSfbVi_vPLeCG8JbFCP6kyUVp8Z-vhy6kRThZw4ZrMPBIcaPVQ/viewform)
 
 </div>
 
-## What’s the idea?
+## Can we trace a reported result back to the right model?
 
-As AI agents take on more work, how do we check what they actually did? Imagine a lab says its deployed model passed the required evaluations. Can an outside reviewer follow the records and verify that claim? What if some logs are missing, or the deployed model is a different checkpoint?
+Imagine a technical report says a model passed a safety evaluation. You find the score in an experiment log, but the team trained several versions of the model that week. **How do you know which version they tested, and whether it was the one they released?**
 
-We want to build tools that help people investigate agent behaviour, find missing evidence and check whether AI developers are keeping their commitments. The longer-term goal is meaningful independent oversight, including when sensitive information needs to stay inside a lab.
+[Apertus](https://www.apertus-ai.org/) is an open language model developed by ETH Zurich, EPFL and the Swiss National Supercomputing Centre (CSCS). Even in an open project, the evidence behind a single result can be scattered across GitHub issues, experiment trackers, cluster logs and meeting notes. With Open Book Apertus, we’re studying how to connect those records so that people and AI agents can reconstruct what happened.
 
-This is already a practical problem. [METR’s investigation of an agent incident](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/) describes how hard it was to check large volumes of AI-generated analysis. Anthropic’s September 2026 [commitment to embedded evaluators](https://darioamodei.com/post/we-must-pace-the-frontier) makes the question especially timely: even with access, how does a small team keep up?
+## What you’ll work on
 
-## What records do we mean?
+Both students will work on two closely related problems.
 
-An **agent trace** is a record of an AI agent carrying out a task: the instructions and context it received, its responses, the tools it called and the results those tools returned. For example, a research agent might read an evaluation plan, run a training script, inspect the results and write a report.
+**Documenting model development.** You’ll work with Apertus engineers to agree on how to record training runs, checkpoints, evaluations and key decisions. You’ll build a searchable knowledge base and give coding agents instructions for capturing these records as part of everyday engineering work.
 
-To check what happened, we would connect these traces with supporting records:
+**Auditing release claims.** You’ll build an AI agent with read-only access to the records. Given a claim in a technical report, it should point a human reviewer to the supporting evidence and flag gaps or conflicting records. We’ll test it first on synthetic records with deliberately introduced errors, then on real Apertus records.
 
-- **Model interactions:** prompts, supplied documents and model responses, with model versions and timestamps where available.
-- **Tool activity:** commands executed, files read or changed, searches and their results, including errors.
-- **Research and development records:** code versions, job logs, experiment settings, model checkpoint IDs and evaluation outputs.
-- **Commitments and decisions:** evaluation plans, approval and release records, and relevant messages or documents where access is agreed.
+We’ll also use the same records to update a draft technical report each week. That gives us a practical way to spot missing evidence while the work is still fresh.
 
-An auditor could then follow a claim such as “this model passed the required evaluation” back to the exact checkpoint, evaluation run and result. Part of the research is checking whether the available records support that conclusion, and identifying what is missing. A saved conversation alone does not show that every relevant action was recorded.
+## Who should apply?
 
-## Connecting to Pacing the Frontier
+We’re looking for enrolled **MSc students** with strong software engineering skills, experience building workflows with AI agents and a basic understanding of how large language models are developed. You’ll work closely with engineers across Apertus, so clear communication matters.
 
-[Pacing the Frontier](https://www.pacingthefrontier.com/) calls for an international effort to develop technical and governance tools for deliberately pacing automated AI development. Our project aims to contribute to that goal through **practical, independent AI oversight**: tools that help reviewers verify safety claims, investigate incidents and assess whether developers are following their commitments. Reliable evidence is essential if coordination across labs and countries is to be meaningful.
+The **ETH AI Center** pays the standard ETH research assistant rate. Expect **30 to 41 hours per week between semesters** and **up to 15 hours per week during the semester**.
 
-## Why Apertus and Switzerland?
+[Apply for a research assistant position →](https://docs.google.com/forms/d/e/1FAIpQLSfbVi_vPLeCG8JbFCP6kyUVp8Z-vhy6kRThZw4ZrMPBIcaPVQ/viewform)
 
-[Apertus](https://www.apertus-ai.org/) is the open language-model effort from ETH Zurich, EPFL and CSCS. It gives us a concrete setting for studying model evaluation and development workflows.
+## Other ways to get involved
 
-For the engineering work, I’m especially keen to work with students and collaborators based at ETH Zurich or EPFL who can connect this research with the Swiss AI community. We would start with public Apertus artifacts and experiments we can run ourselves, then explore work with Apertus contributors where suitable access can be arranged. Broader research collaborators can be based elsewhere.
+I’m also interested in how independent auditors can check developers’ commitments when sensitive records have to stay inside a lab. This connects to the broader questions raised by [Pacing the Frontier](https://www.pacingthefrontier.com/).
 
-## What you could work on
+For **master’s thesis ideas, research collaborations or support for this work**, [email me](mailto:joshyang@mit.edu?cc=bakker%40mit.edu&subject=Open%20Book%20Apertus) and copy [Michiel](mailto:bakker@mit.edu). For a thesis, we can explore local supervision at ETH Zurich or EPFL with co-supervision from MIT.
 
-We’ll pick one focused question together. For example:
-
-- **Find missing evidence:** connect agent transcripts with job records to identify missing runs or incomplete logs.
-- **Investigate agent behaviour:** search across traces to check a claim, such as whether an agent continued after a stop instruction, and show the evidence behind the answer.
-- **Check an evaluation workflow:** connect checkpoint IDs, evaluation results and release records to verify that the right model was evaluated before a handoff.
-
-You would build a working system and test it against sensible baselines. We care about whether it catches real problems, avoids false accusations and saves reviewers time. There is already research code and a literature collection to build on.
-
-## How you could contribute
-
-**Engineering:** build tools, run LLM experiments and analyse agent behaviour. Depending on the project, this could involve working with model checkpoints in Python, PyTorch or Hugging Face, running GPU jobs with Slurm, or building evaluation pipelines and searching agent traces. We can shape the work around your experience and what you’d like to learn.
-
-**Research collaboration:** bring experience in **AI safety, security or governance** to help shape what we audit, how we judge the evidence and how these tools could support independent oversight in practice. You don’t need hands-on LLM or GPU experience for this. We could develop research questions, design studies and work towards papers together.
-
-## Funding this international collaboration
-
-**We are actively seeking funding to support this international research collaboration on AI oversight and safety.** We welcome conversations with funders who want to help develop and test tools for independent evaluation and verification, connecting research at MIT with collaborators in Switzerland and beyond.
-
-## Interested? Get in touch
-
-Email **[joshyang@mit.edu](mailto:joshyang@mit.edu?cc=bakker%40mit.edu&subject=AI%20oversight%20with%20Apertus)** and **CC Prof. Michiel Bakker at [bakker@mit.edu](mailto:bakker@mit.edu)**. Tell us a little about your background, how you’d like to contribute and when you could start. A CV or a link to relevant code, research or writing would help.
-
-**If you’re looking for a master’s thesis**, let’s discuss the project first. We can then look for an ETH Zurich or EPFL professor willing to supervise locally and help set up the collaboration, with MIT co-supervision.
-
-**You don’t need to be looking for a thesis.** If you want to contribute to the project and work towards papers together, I’d be happy to hear from you too.
-
-<p class="thesis-context-date">Updated 22 September 2026.</p>
-<p class="thesis-back-link"><a href="https://www.joshuacyang.com/">← Back to Josh’s homepage</a></p>
+<p class="thesis-context-date">Updated 13 December 2026.</p>
+<p class="thesis-back-link"><a href="{{ '/' | relative_url }}">← Back to Josh’s homepage</a></p>
