@@ -45,7 +45,9 @@ The **ETH AI Center** pays the standard ETH research assistant rate. Expect **30
 
 I’m also interested in how independent auditors can check developers’ commitments when sensitive records have to stay inside a lab. This connects to the broader questions raised by [Pacing the Frontier](https://www.pacingthefrontier.com/).
 
-For **master’s thesis ideas, research collaborations or support for this work**, [email me](mailto:joshyang@mit.edu?cc=bakker%40mit.edu&subject=Open%20Book%20Apertus) and copy [Michiel](mailto:bakker@mit.edu). For a thesis, we can explore local supervision at ETH Zurich or EPFL with co-supervision from MIT.
+Interested in a **master’s thesis** on Open Book Apertus? I’m especially keen to hear from students at **MIT or ETH Zurich**, and I welcome enquiries from students at other universities too. We can discuss how supervision would work with your programme.
+
+To discuss a thesis, a research collaboration or support for this work, [email me](mailto:joshyang@mit.edu?cc=bakker%40mit.edu&subject=Open%20Book%20Apertus) and copy [Michiel](mailto:bakker@mit.edu).
 
 <p class="thesis-context-date">Updated 13 December 2026.</p>
 <p class="thesis-back-link"><a href="{{ '/' | relative_url }}">← Back to Josh’s homepage</a></p>
