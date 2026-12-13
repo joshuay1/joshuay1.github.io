@@ -7,7 +7,9 @@
     <div class="latest-news-bubble">
       <span class="latest-news-tail" aria-hidden="true"></span>
       <div class="latest-news-message">
-        {% if latest_news.inline %}
+        {% if latest_news.bubble_text %}
+          {{ latest_news.bubble_text | markdownify | emojify }}
+        {% elsif latest_news.inline %}
           {{ latest_news.content | emojify }}
         {% else %}
           <p>
