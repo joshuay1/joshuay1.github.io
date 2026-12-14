@@ -178,7 +178,7 @@ How collective learning and judgment emerge from interactions, networks and feed
 
 - [Park et al. (2026 revision). LLM Agents Grounded in Self-Reports Enable General-Purpose Simulation of Individuals](https://arxiv.org/abs/2411.10109v3). _arXiv:2411.10109v3_. **Preprint · June 2026 revision of a 2024 paper.** Builds agents from interviews and/or surveys of 1,052 Americans and evaluates predictions on held-out responses against people’s own test–retest consistency. **Limit:** Predictive fidelity on studied tasks does not confer consent or political authority. The earlier title was Generative Agent Simulations of 1,000 People.
 
-- [Yang, Flechtner, Dailisan & Bakker (2026). Belief Engine: Configurable and Inspectable Stance Dynamics in Multi-Agent LLM Deliberation](https://arxiv.org/abs/2605.15343). _arXiv:2605.15343_. **Preprint · May 2026.** Maintains explicit proposition-level stances with configurable evidence uptake and prior anchoring, recording the evidence associated with updates. **Limit:** Evidence scoring and update rules are modeling choices. An inspectable trace is not by itself a faithful simulation of a citizen.
+- [Yang, Flechtner, Dailisan & Bakker (2026). Belief Engine: Making Agent Stance Auditable in LLM Deliberation](https://arxiv.org/abs/2605.15343). _arXiv:2605.15343_. **NeurIPS 2026.** Maintains explicit proposition-level stances with configurable evidence uptake and prior anchoring, recording the evidence associated with updates. **Limit:** Evidence scoring and update rules are modeling choices. An inspectable trace is not by itself a faithful simulation of a citizen.
 
 ## Evidence and evaluation
 
