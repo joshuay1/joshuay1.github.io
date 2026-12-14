@@ -468,4 +468,4 @@ For the actual deck, I would next research **each of the six stages individually
 [6]: https://joshuacyang.com/pubs/komitee-equal-shares/?utm_source=chatgpt.com "Komitee Equal Shares: A Hybrid Algorithm for Priceable Participatory Funding | Joshua C. Yang"
 [7]: https://joshuacyang.com/pubs/designing-digital-voting-systems/?utm_source=chatgpt.com "Designing Digital Voting Systems for Citizens: Achieving Fairness and Legitimacy in Participatory Budgeting | Joshua C. Yang"
 [8]: https://joshuacyang.com/pubs/llm-voting/?utm_source=chatgpt.com "LLM Voting: Human Choices and AI Collective Decision Making | Joshua C. Yang"
-[9]: https://joshuacyang.com/pubs/belief-engine/?utm_source=chatgpt.com "Belief Engine: Configurable and Inspectable Stance Dynamics in Multi-Agent LLM Deliberation | Joshua C. Yang"
+[9]: https://joshuacyang.com/pubs/belief-engine/?utm_source=chatgpt.com "Belief Engine: Making Agent Stance Auditable in LLM Deliberation | Joshua C. Yang"

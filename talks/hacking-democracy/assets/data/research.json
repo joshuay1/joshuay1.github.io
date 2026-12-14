@@ -126,9 +126,9 @@
       "id": "belief",
       "authors": "Yang, Flechtner, Dailisan & Bakker",
       "year": "2026",
-      "title": "Belief Engine: Configurable and Inspectable Stance Dynamics in Multi-Agent LLM Deliberation",
+      "title": "Belief Engine: Making Agent Stance Auditable in LLM Deliberation",
       "venue": "arXiv:2605.15343",
-      "status": "Preprint \u00b7 May 2026",
+      "status": "NeurIPS 2026",
       "url": "https://arxiv.org/abs/2605.15343",
       "finding": "Maintains explicit proposition-level stances with configurable evidence uptake and prior anchoring, recording the evidence associated with updates.",
       "limit": "Evidence scoring and update rules are modeling choices. An inspectable trace is not by itself a faithful simulation of a citizen."
