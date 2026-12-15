@@ -361,17 +361,6 @@ html[data-theme="dark"] .pixel-world {
     0.92rem/1.6 ui-monospace,
     monospace;
 }
-.agent-aside span {
-  display: block;
-  font:
-    0.78rem ui-monospace,
-    monospace;
-  color: var(--global-link-color);
-  margin-bottom: 0.6rem;
-}
-.agent-aside span::before {
-  content: "> ";
-}
 .agent-aside p {
   color: var(--global-text-color-light);
   margin: 0;
