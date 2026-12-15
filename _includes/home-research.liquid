@@ -1,76 +1,22 @@
-<h2 id="current-research">current research</h2>
-<div class="research-index">
-  <section>
-    <details>
-      <summary>
-        <svg viewBox="0 0 64 40" aria-hidden="true">
-          <path d="M3 4h27v31H3zM8 11h16M8 17h9M8 23h8M8 29h11" />
-          <g class="lens"><circle cx="35" cy="18" r="11"/><path d="m43 26 11 10" stroke-width="4"/><path class="signal" d="m30 18 4 4 7-9"/></g>
-        </svg>
-        <span>AI safety &amp; oversight</span>
-      </summary>
-      <p>
-        For example, a company might publish a safety score for a model it tested before the final round of training. We want auditors to be able to
-        check which version actually shipped.
-      </p>
-    </details>
-    <p>
-      Can an independent auditor trace a reported result back to the exact model checkpoint and evaluation run? I coordinate
-      <a href="/ai-oversight-thesis/">Open Book Apertus</a>, a collaboration between ETH Zurich and MIT investigating what developers need to record.
-    </p>
-    <p class="release-note" id="paper-announcement">
-      Our white paper on automated auditing is coming out <time datetime="2026-12-17">this Thursday, 17 December</time>.
-    </p>
-    <script>
-      if (Date.now() >= Date.parse('2026-12-18T00:00:00+01:00')) {
-        document.getElementById('paper-announcement').hidden = true;
-      }
-    </script>
-  </section>
-  <section>
-    <details>
-      <summary>
-        <svg viewBox="0 0 64 40" aria-hidden="true">
-          <path d="M4 14h17v15H4zM12 14V8h4M8 20h2m5 0h2M43 14h17v15H43zM51 14V8h4M47 20h2m5 0h2M8 33h9m30 0h9" />
-          <path class="signal exchange" d="M24 17h14m-5-5 5 5-5 5M40 27H26m5-5-5 5 5 5"/>
-        </svg>
-        <span>LLM agents &amp; multi-agent systems</span>
-      </summary>
-      <p>
-        In the demo you can change two agents’ starting positions, then step through an exchange to see which arguments shift their views. The
-        dialogue illustrates the update rule.
-      </p>
-    </details>
-    <p>
-      When an agent changes its mind, which argument made the difference? In <a href="/pubs/belief-engine/">Belief Engine</a>, we store the evidence
-      an agent encounters and model how it updates its stance over multiple turns.
-    </p>
-    <div class="research-links">
-      <a href="/pubs/belief-engine/">Interactive demo</a><a href="https://github.com/joshuay1/belief-engine">Code</a
-      ><a href="/pubs/llm-voting/">LLM Voting</a>
-    </div>
-  </section>
-  <section>
-    <details>
-      <summary>
-        <svg viewBox="0 0 64 40" aria-hidden="true">
-          <path d="M3 4h11v6H3zM3 17h11v6H3zM3 30h11v6H3zM18 7h5l9 13-9 13h-5m0-13h18"/>
-          <path class="signal tally" d="M40 9h20M40 20h10M40 31h15" stroke-width="5" />
-        </svg>
-        <span>Computational collective intelligence</span>
-      </summary>
-      <p>
-        In Murmi, participants can flag a missing point or challenge how a summary represents them. In participatory budgeting, we study how different
-        voting rules change which projects receive funding.
-      </p>
-    </details>
-    <p>
-      How can a group reach a decision without losing minority perspectives? I build tools for live deliberation and design algorithms for allocating
-      shared budgets.
-    </p>
-    <div class="research-links">
-      <a href="https://www.murmi.org/">Murmi</a><a href="https://github.com/Carbon-copy-PS/murmi">Code</a
-      ><a href="/pubs/komitee-equal-shares/">Komitee Equal Shares</a>
-    </div>
-  </section>
+<h2>current research</h2>
+<div class="town-research">
+  <p>
+    <strong>AI safety &amp; oversight.</strong> Can we trace a safety score in a technical report to the exact checkpoint and evaluation run that
+    produced it? I coordinate <a href="/ai-oversight-thesis/">Open Book Apertus</a>, a collaboration between ETH Zurich and MIT on what AI developers
+    need to record for independent audits.
+  </p>
+  <p id="paper-announcement">Our white paper on automated auditing is coming out <time datetime="2026-12-17">this Thursday, 17 December</time>.</p>
+  <script>
+    if (Date.now() >= Date.parse('2026-12-18T00:00:00+01:00')) document.getElementById('paper-announcement').hidden = true;
+  </script>
+  <p>
+    <strong>LLM agents.</strong> With <a href="/pubs/belief-engine/">Belief Engine</a>, we can vary how much weight agents give to new evidence and to
+    their starting positions. Try changing two agents’ views in the <a href="/pubs/belief-engine/">interactive demo</a> and follow their conversation
+    turn by turn.
+  </p>
+  <p>
+    <strong>Collective intelligence.</strong> I study when groups of AI agents behave like groups of people. In
+    <a href="/pubs/llm-voting/">LLM Voting</a>, we compared the projects people voted for in participatory budgeting with those chosen by agents
+    representing them.
+  </p>
 </div>

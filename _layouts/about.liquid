@@ -2,119 +2,75 @@
 layout: default
 ---
 <link rel="stylesheet" href="{{ '/assets/css/home-research.css' | relative_url }}">
-<div class="post about-page">
+<div class="post about-page town-home">
   <header class="post-header">
-    <div class="about-heading">
-      <h1 class="post-title">
-        {% if site.title == 'blank' %}
-          <span class="font-weight-bold">{{ site.first_name }}</span> {{ site.middle_name }}
-          {{ site.last_name }}
-        {% else %}
-          {{ site.title }}
-        {% endif %}
-      </h1>
-      {% include latest-news-dialogue.liquid %}
+    <div class="town-profile">
+      {% assign portrait = page.profile.image | prepend: 'assets/img/' %}
+      {% include figure.liquid loading="eager" path=portrait class="img-fluid rounded" sizes="(max-width: 575px) 76px, 112px" alt="Joshua C. Yang" cache_bust=true %}
     </div>
-    <p class="desc">{{ page.subtitle }}</p>
-    <div class="research-links contact-research">
-      <a href="mailto:{{ site.email }}">{{ site.email }}</a>
-      <a href="https://github.com/{{ site.github_username }}">GitHub</a>
-      <a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}">Google Scholar</a>
-      <a href="{{ '/cv/' | relative_url }}">Short CV</a>
+    <div class="town-heading">
+      <h1 class="post-title">
+        {{ site.first_name }}
+        {{ site.middle_name }}
+        {{ site.last_name }}
+      </h1>
+      <p>AI safety &amp; multi-agent systems · MIT</p>
+      <div class="research-links">
+        <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+        <a href="https://github.com/{{ site.github_username }}">GitHub</a>
+        <a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}">Scholar</a>
+      </div>
     </div>
   </header>
-
   <article>
-    {% if page.profile %}
-      <div class="profile float-{% if page.profile.align == 'left' %}left{% else %}right{% endif %}">
-        {% if page.profile.image %}
-          {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
-          {% if page.profile.image_circular %}
-            {% assign profile_image_class = 'img-fluid z-depth-1 rounded-circle' %}
-          {% else %}
-            {% assign profile_image_class = 'img-fluid z-depth-1
-      rounded' %}
-          {% endif %}
-          {% capture sizes %}(min-width: {{site.max_width}}) {{ site.max_width | minus: 30 | times: 0.3}}px, (min-width: 576px)
-      30vw, 95vw"{% endcapture %}
-          {%
-            include figure.liquid loading="eager" path=profile_image_path class=profile_image_class sizes=sizes alt="Joshua C. Yang"
-            cache_bust=true
-          %}
-        {% endif %}
-        {% if page.profile.more_info %}
-          <div class="more-info">{{ page.profile.more_info }}</div>
-        {% endif %}
-      </div>
-    {% endif %}
-
-    <div class="clearfix">{{ content }}</div>
-
+    {{ content }}
+    {% include page-companions.liquid %}
     {% include home-research.liquid %}
-
-    <!-- News -->
     {% if page.news and site.announcements.enabled %}
-      <h2>
-        <a href="{{ '/news/' | relative_url }}" style="color: inherit">selected news</a>
-      </h2>
-      {% include news.liquid limit=true %}
+      <h2>news</h2>
+      <ul class="town-news">
+        {% assign updates = site.news | sort: 'date' | reverse %}
+        {% for item in updates limit: 3 %}
+          <li>
+            <time datetime="{{ item.date | date: '%Y-%m-%d' }}">{{ item.date | date: '%b %-d' }}</time>
+            <div>
+              {% if item.bubble_text -%}
+                {{- item.bubble_text | markdownify -}}
+              {%- elsif item.inline -%}
+                {{- item.content -}}
+              {%- else -%}
+                <a href="{{ item.url | relative_url }}">{{ item.title }}</a>
+              {%- endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="town-more"><a href="/news/">All news →</a></p>
     {% endif %}
-
-    <!-- Latest posts -->
-    {% if page.latest_posts and site.latest_posts.enabled %}
-      <h2>
-        <a href="{{ '/blog/' | relative_url }}" style="color: inherit">latest posts</a>
-      </h2>
-      {% include latest_posts.liquid %}
-    {% endif %}
-
-    <!-- Selected papers -->
-    {% if page.selected_papers %}
-      <h2>
-        <a href="{{ '/pubs/' | relative_url }}" style="color: inherit">selected publications</a>
-      </h2>
+    <div class="town-block">
+      <canvas aria-hidden="true" class="town-side" data-town="lane"></canvas>
+      <h2>selected publications</h2>
       {% include home-papers.liquid %}
-    {% endif %}
-
+    </div>
+    <div class="town-scene" aria-hidden="true"><canvas data-town="square"></canvas></div>
     {% include home-practice.liquid %}
-
-    <!-- Latest projects -->
-    {% if page.latest_projects %}
-      <h2>
-        <a href="{{ '/projects/' | relative_url }}" style="color: inherit">projects</a>
-      </h2>
-      {% include latest_projects.liquid %}
-    {% endif %}
-
-    <!-- Teaching -->
-    {% if page.teaching %}
-      <h2>
-        <a href="{{ '/teaching/' | relative_url }}" style="color: inherit">teaching</a>
-      </h2>
-      {% include teaching.liquid limit=2 %}
-    {% endif %}
-
     <h2>background</h2>
     <p>
-      My PhD supervisor was Dirk Helbing in the <a href="https://coss.ethz.ch/">Computational Social Science Lab</a> at ETH Zurich. I’m also
-      affiliated with the <a href="https://www.cip.org/">Collective Intelligence Project</a>.
+      For my MSc in Computer Science at the University of Melbourne, I worked with Stephen Bird on my
+      <a href="/pubs/respeaking-word-spotting/">master’s thesis in natural language processing</a>. I spent much of a year in Australia’s Northern
+      Territory exploring how speech technology could help document Indigenous languages.
     </p>
     <p>
-      During fieldwork in Australia’s Northern Territory, I studied how speakers could help transcribe recordings by repeating speech and identifying
-      words. I
-      <a href="https://medium.com/@joshuacyyang/can-speech-technologies-save-indigenous-languages-from-dying-a135a88a0fe7">wrote about that work</a>
-      and what speech technology can contribute to language documentation.
+      One idea was to ask someone to listen to a recording and repeat what they heard, a technique called <em>respeaking</em>. We could then use
+      speech recognition to find other instances of a word in the recordings. I
+      <a href="https://medium.com/@joshuacyyang/can-speech-technologies-save-indigenous-languages-from-dying-a135a88a0fe7"
+        >wrote about the fieldwork here</a
+      >.
     </p>
-    <p>I call Australia, Taiwan and Switzerland home.</p>
-
-    <!-- Social -->
-    {% if page.social %}
-      <div class="social">
-        <div class="contact-icons">{% include social.liquid %}</div>
-
-        <div class="contact-note">{{ site.contact_note }}</div>
-      </div>
-    {% endif %}
-    {% include page-companions.liquid %}
+    <p>
+      At ETH Zurich, I did my PhD with Dirk Helbing in the <a href="https://coss.ethz.ch/">Computational Social Science Lab</a>, developing algorithms
+      for collective decision-making. I’m also affiliated with the <a href="https://www.cip.org/">Collective Intelligence Project</a>.
+    </p>
+    <p class="town-more"><a href="/teaching/">Teaching at ETH Zurich →</a></p>
   </article>
 </div>
