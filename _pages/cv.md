@@ -22,7 +22,7 @@ Computational social science and collective decision-making.
 ## Education
 
 **ETH Zurich** · PhD in Computational Social Science, 2025  
-*Designing Computational Methods for Digital Democracy*. Supervised by Dirk Helbing. Awarded the ETH Medal in 2026.
+_Designing Computational Methods for Digital Democracy_. Supervised by Dirk Helbing. Awarded the ETH Medal in 2026.
 
 **University of Melbourne** · MSc in Computer Science, 2020  
 Natural language processing. [Respeaking for Word-Spotting as a Collaborative Transcription Method for Oral Languages](/pubs/respeaking-word-spotting/).
