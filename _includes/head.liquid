@@ -77,7 +77,7 @@
       try {
         const choice = localStorage.getItem('home-theme') || localStorage.getItem('theme');
         if (choice === 'light' || (choice === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) theme = 'light';
-      } catch {}
+      } catch (error) {}
       document.documentElement.dataset.theme = theme;
       document.documentElement.dataset.themeMode = theme;
     })();

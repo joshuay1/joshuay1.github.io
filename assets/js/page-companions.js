@@ -68,7 +68,7 @@
       root.dataset.theme = root.dataset.themeMode = next;
       try {
         localStorage.setItem("home-theme", next);
-      } catch {}
+      } catch (error) {}
       updateButton();
       requestDraw();
     });
