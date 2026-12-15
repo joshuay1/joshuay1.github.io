@@ -50,143 +50,243 @@
     return x * x * (3 - 2 * x);
   }
   const mix = (a, b, p) => Math.round(a + (b - a) * p);
+  const themeButton = document.querySelector(".home-theme");
+  const root = document.documentElement;
+  function updateButton() {
+    const night = root.dataset.theme === "dark";
+    themeButton.hidden = false;
+    themeButton.title = night ? "Switch to light mode" : "Switch to dark mode";
+    themeButton.setAttribute("aria-label", themeButton.title);
+    const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>';
+    const moon = '<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>';
+    themeButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (night ? sun : moon) + "</svg>";
+  }
+  if (themeButton) {
+    updateButton();
+    themeButton.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = root.dataset.themeMode = next;
+      try {
+        localStorage.setItem("home-theme", next);
+      } catch {}
+      updateButton();
+      requestDraw();
+    });
+  }
   function paint(canvas, p) {
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
     if (!width || !height) return;
-    const scale = width >= 500 ? 2.5 : 2;
-    const w = Math.round(width / scale),
-      h = Math.round(height / scale);
+    const h = 76,
+      w = Math.round((width * h) / height);
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.clearRect(0, 0, w, h);
-    const dark = document.documentElement.dataset.theme === "dark";
-    const ink = dark ? "#070d15" : "#132a36",
-      paper = dark ? "#252720" : "#fafaf7";
-    const mint = dark ? "#83f4c1" : "#158374",
-      azure = dark ? "#8fc6ff" : "#3e70b0",
-      lilac = dark ? "#dda7ff" : "#8050a2",
-      gold = dark ? "#ffcc78" : "#bb6526";
-    const base = h - 8,
-      mid = Math.floor(w / 2),
-      span = Math.min(65, mid - 13);
-    function dot(x, y, c, a = 1, b = 1) {
-      ctx.fillStyle = c;
-      ctx.fillRect(Math.round(x), Math.round(y), a, b);
+    const g = canvas.getContext("2d");
+    if (!g) return;
+    g.clearRect(0, 0, w, h);
+    const dark = root.dataset.theme === "dark";
+    const mid = Math.floor(w / 2),
+      floor = 64,
+      ink = "#101a2b",
+      shadow = dark ? "#192739" : "#d8e2e2",
+      mint = "#74efc7",
+      ice = "#91caff",
+      violet = "#c8a4ff",
+      gold = "#ffbd63";
+    const accent = dark ? mint : "#167b6d";
+    function box(x, y, a, b, c) {
+      g.fillStyle = c;
+      g.fillRect(Math.round(x), Math.round(y), a, b);
     }
-    function outline(x, y, a, b, c) {
-      dot(x, y, c, a, b);
-      dot(x + 1, y + 1, paper, a - 2, b - 2);
+    function glint(x, y, c) {
+      box(x - 2, y, 5, 1, c);
+      box(x, y - 2, 1, 5, c);
+      box(x, y, 1, 1, "#ffffed");
     }
-    function spark(x, y, c) {
-      dot(x - 1, y, c, 3);
-      dot(x, y - 1, c, 1, 3);
+    function check(x, y, c) {
+      for (let i = 0; i < 4; i++) box(x + i, y + i, 2, 2, c);
+      for (let i = 0; i < 8; i++) box(x + 3 + i, y + 3 - i, 2, 2, c);
     }
-    function tick(x, y, c) {
-      for (let i = 0; i < 3; i++) dot(x + i, y + i, c, 1, 2);
-      for (let i = 0; i < 6; i++) dot(x + 2 + i, y + 2 - i, c, 1, 2);
-    }
-    // A stepped horizon and small constellations stay inside this section's divider.
-    for (let i = 0; i < mid - 1; i++) {
-      const y = base + 2 + Math.round(5 * (i / mid) ** 2);
-      ctx.globalAlpha = i > mid * 0.8 ? 0.2 : 0.58;
-      for (const sign of [-1, 1]) {
-        const x = mid + sign * i;
-        if (i % 16 < 13) dot(x, y, i < 34 ? mint : azure);
-        if (i % 11 < 5) dot(x, y + 2, azure);
+    function pixelShadow(x, y, r) {
+      for (let j = -2; j <= 2; j++) {
+        const d = r - j * j * 2;
+        box(x - d, y + j, d * 2, 1, shadow);
       }
     }
-    ctx.globalAlpha = 1;
-    for (let j = 0; j < 10; j++) {
-      const x = mid + (j % 2 ? 1 : -1) * Math.round((0.52 + 0.09 * Math.floor(j / 2)) * mid);
-      const y = 3 + ((j * 13) % Math.max(4, base - 18));
-      if (Math.abs(x - mid) < span + 10 && y > base - 25) continue;
-      if ((j + Math.floor(p * 9)) % 5 === 0) spark(x, y, mint);
-      else dot(x, y, j % 3 ? azure : gold);
-    }
-    function person(x, flip, color, walking, reach = false) {
-      const robot = !!color,
+    function actor(x, side, palette, walking, reach) {
+      const robot = !!palette,
         rows = robot ? bot : human;
-      const step = walking ? Math.floor(p * 28) % 4 : 1;
-      const bob = Number(walking && step % 2 === 0);
-      const y = base - bob;
-      const colors = robot
-        ? [null, color, dark ? "#467a85" : "#28425a", "#fff6d9", ink, ink]
-        : [null, dark ? "#ffd481" : "#ac5726", "#874128", "#ffd59d", ink, dark ? "#ff9342" : "#dc6c2a"];
-      dot(x - 6, base, ink, 13, 1);
-      for (let side of [-1, 1]) {
-        const leg = x + side * (robot ? 2 : 3);
-        const foot = leg + side * bob;
-        dot(leg, y - 5, colors[2], 1, 5);
-        dot(foot - 1, base - Number(step === side + 1), colors[1], 3);
+      const colors = robot ? [null, palette[0], palette[1], "#ffffe9", ink, "#163347"] : [null, "#ffca74", "#a95731", "#ffdea9", ink, "#f19047"];
+      const phase = walking ? Math.floor(24 * p) % 4 : 1,
+        bob = Number(phase % 2 === 0);
+      const y = floor - bob * 2;
+      pixelShadow(x, floor + 1, 17);
+      for (const k of [-1, 1]) {
+        const foot = x + k * (robot ? 5 : 6);
+        box(foot - 1, y - 11, 3, 10, colors[2]);
+        box(foot - 2 + k * bob, floor - 2 - (phase === k + 1 ? 2 : 0), 6, 2, colors[1]);
       }
       rows.forEach((r, j) => {
         if (!robot && reach && j >= 12 && j <= 15) r = ["...55151315555", "...51151115...", "..551151115...", "..33.551115..."][j - 12];
         for (let i = 0; i < r.length; i++)
-          if (r[i] !== ".") dot(x + (flip ? r.length - 1 - i : i) - 7, y - (robot ? 19 : 22) + j, colors[Number(r[i])]);
+          if (r[i] !== ".") {
+            const col = Number(r[i]),
+              a = x + (side < 0 ? r.length - 1 - i : i) * 2 - 14,
+              b = y - 2 * (robot ? 19 : 22) + j * 2;
+            box(a, b, 2, 2, colors[col]);
+            if (robot && col === 1 && r[i + 1] === "2") box(a + 1, b, 1, 2, palette[1]);
+            if (!robot && col === 5 && j === 15) box(a, b + 1, 2, 1, "#994731");
+          }
       });
     }
-    function record(x, y, c) {
-      outline(x - 6, y - 8, 13, 17, c);
-      dot(x + 3, y - 8, paper, 4, 4);
-      dot(x + 2, y - 8, c, 1, 5);
-      dot(x + 2, y - 4, c, 5);
-      for (let i = 0; i < 4; i++) dot(x - 3, y - 3 + i * 3, c, i % 2 ? 5 : 7);
+    // Paper has a backing sheet, a curled dog-ear with a cast shadow, and a stamped seal.
+    function documentAt(x, y) {
+      pixelShadow(x, floor + 2, 15);
+      g.save();
+      g.translate(x, y);
+      box(-12, -13, 26, 32, "#31496c");
+      box(-11, -14, 24, 31, "#7593ac");
+      box(-13, -12, 24, 28, "#c9dcde");
+      for (let j = 0; j < 31; j++) {
+        const end = Math.min(12, 4 + j);
+        box(-12, j - 17, end + 12, 1, "#8ca8c9");
+        if (j !== 30) box(-12, j - 17, end + 11, 1, j < 2 ? "#fffef5" : "#fff1ce");
+        if (j < 9) box(3, j - 16, j + 1, 1, "#b8b699");
+        if (j < 8) box(4, j - 17, j + 1, 1, "#95d4f9");
+      }
+      box(-9, -13, 9, 3, "#315e95");
+      for (let i = 0; i < 4; i++) box(-9, -6 + i * 4, [17, 13, 15, 8][i], 2, i % 2 ? "#95a3ab" : "#667e9a");
+      box(-9, 10, 6, 1, "#c39051");
+      box(4, 6, 6, 6, "#d97f48");
+      box(3, 7, 8, 3, "#ffaf59");
+      box(5, 6, 3, 2, "#ffe499");
+      g.restore();
     }
-    const enter = ease(p / 0.29),
-      walk = p > 0 && p < 0.29;
-    const gap = mix(span, Math.min(32, span - 5), enter);
-    if (canvas.dataset.town === "audit") {
-      const transfer = ease((p - 0.24) / 0.39);
-      person(mid - gap, false, mint, walk);
-      person(mid + gap, true, null, walk, p > 0.15 && p < 0.55);
-      const x = mix(mid + gap - 16, mid - 7, transfer);
-      const y = base - 13 - Math.round(5 * Math.sin(Math.PI * transfer));
-      record(x, y, azure);
-      if (p > 0.58) {
-        const scan = ease((p - 0.58) / 0.27);
-        const sx = x - 4,
-          sy = y - 5 + Math.round(scan * 7);
-        for (let i = -5; i <= 5; i++) {
-          const d = Math.round(Math.sqrt(25 - i * i));
-          dot(sx + i, sy - d, mint, 2, 2);
-          dot(sx + i, sy + d, mint, 2, 2);
+    function lens(x, y) {
+      for (let j = 0; j < 15; j++) {
+        box(x - 9 - j, y + 8 + j, 6, 5, "#7c422a");
+        box(x - 10 - j, y + 8 + j, 4, 4, j < 4 ? "#83a9b7" : "#e4934b");
+        box(x - 10 - j, y + 8 + j, 2, 2, j < 4 ? "#e0fff5" : "#ffcf86");
+      }
+      for (let dy = -13; dy <= 13; dy++)
+        for (let dx = -13; dx <= 13; dx++) {
+          const d = dx * dx + dy * dy;
+          if (d > 169) continue;
+          const c =
+            d > 144
+              ? "#244664"
+              : d > 100
+                ? dx + dy < 0
+                  ? "#a3fce8"
+                  : "#33a697"
+                : d > 82
+                  ? "#295d73"
+                  : dy % 5 === 0 && dx < 6
+                    ? "#284e6c"
+                    : dy < -3
+                      ? "#c3f1ff"
+                      : "#8ccee0";
+          box(x + dx, y + dy, 1, 1, c);
         }
-        for (let i = 0; i < 6; i++) dot(sx - 4 - i, sy + 4 + i, gold, 2, 2);
+      box(x - 6, y - 6, 5, 2, "#efffff");
+      box(x - 7, y - 4, 2, 3, "#efffff");
+    }
+    function speech(x, y, dir, pal, phase) {
+      const [edge, top, body, shade] = pal;
+      function slab(dy, c) {
+        for (let j = 0; j < 23; j++) {
+          const n = Math.min(j, 22 - j);
+          const pad = n === 0 ? 6 : n < 3 ? 3 : n < 5 ? 1 : 0;
+          box(x - 20 + pad, y - 11 + j + dy, 41 - 2 * pad, 1, c);
+        }
       }
-      if (p > 0.84) tick(mid + 9, base - 15, mint);
+      slab(4, edge);
+      slab(2, shade);
+      slab(0, edge);
+      for (let j = 0; j < 19; j++) {
+        let n = Math.min(j, 18 - j),
+          pad = n === 0 ? 5 : n < 3 ? 2 : 0;
+        box(x - 18 + pad, y - 9 + j, 37 - pad * 2, 1, j < 2 ? top : j > 15 ? shade : body);
+      }
+      for (let j = 0; j < 8; j++) {
+        const tx = x + dir * (10 + Math.floor(j / 2));
+        box(tx - 5 + Math.floor(j / 2), y + 10 + j, 10 - j, 1, edge);
+        if (j < 6) box(tx - 4 + Math.floor(j / 2), y + 9 + j, 8 - j, 1, body);
+      }
+      box(x - 13, y - 7, 10, 1, "#f2ffff");
+      box(x - 15, y - 6, 3, 1, top);
+      for (let j = -1; j <= 1; j++) {
+        const b = Math.round(2 * Math.max(0, Math.sin(phase * 7 - j * 1.6)));
+        box(x + j * 9 - 2, y - 1 - b, 5, 5, shade);
+        box(x + j * 9 - 2, y - 2 - b, 5, 4, ink);
+      }
+    }
+    const entry = ease(p / 0.26),
+      walking = p > 0 && p < 0.26;
+    const gap = mix(Math.min(mid - 18, 92), Math.min(mid - 20, 55), entry);
+    const aqua = [mint, "#28877b"],
+      blue = [ice, "#4168a5"],
+      purple = [violet, "#7654ae"];
+    if (canvas.dataset.town === "audit") {
+      const travel = ease((p - 0.18) / 0.39);
+      const x = mix(mid + gap - 30, mid - 5, travel),
+        y = floor - 22 - Math.round(10 * Math.sin(travel * Math.PI));
+      actor(mid - gap, 1, aqua, walking, false);
+      actor(mid + gap, -1, null, walking, p > 0.08 && p < 0.55);
+      documentAt(x, y);
+      if (p > 0.42) {
+        const a = ease((p - 0.42) / 0.17),
+          scan = ease((p - 0.53) / 0.3);
+        lens(mix(mid - gap + 21, x - 6, a), mix(floor - 17, y - 7, a) + Math.round(10 * scan));
+      }
+      if (p > 0.83) {
+        check(x + 20, y - 6, accent);
+        glint(x + 30, y - 18, gold);
+      }
     } else if (canvas.dataset.town === "debate") {
-      person(mid - gap, false, azure, walk);
-      person(mid + gap, true, lilac, walk);
-      const turn = p < 0.59,
-        f = ease((p - (turn ? 0.24 : 0.59)) / 0.32),
-        dir = turn ? 1 : -1;
-      const x = mid + dir * mix(-gap + 13, gap - 13, f);
-      const y = base - 15 - Math.round(6 * Math.sin(Math.PI * f));
-      const c = turn ? azure : lilac;
-      outline(x - 7, y - 5, 15, 10, c);
-      dot(x - 4 * dir, y + 5, c, 2, 2);
-      for (let i = -1; i <= 1; i++) dot(x + i * 3 - 1, y - 1, c, 2, 2);
-      for (let side of [-1, 1]) {
-        const cx = mid + side * gap;
-        dot(cx - 10, base - 26, side < 0 ? azure : lilac, 21);
-        dot(cx + side * mix(7, 2, ease((p - (side < 0 ? 0.81 : 0.46)) / 0.16)) - 1, base - 28, mint, 3, 5);
-      }
+      actor(mid - gap, 1, blue, walking, false);
+      actor(mid + gap, -1, purple, walking, false);
+      const a = ease((p - 0.12) / 0.36),
+        b = ease((p - 0.52) / 0.35);
+      const x = mix(mid - 18, mid + 13, a);
+      if (p < 0.58) speech(x, 25 - Math.round(7 * Math.sin(Math.PI * a)), -1, ["#255181", "#e8fbff", "#91d9ff", "#58a7dc"], a);
+      else speech(mix(mid + 16, mid - 15, b), 25 - Math.round(6 * Math.sin(Math.PI * b)), 1, ["#543785", "#fff3ff", "#d4bbff", "#a17bde"], b);
+      if (p > 0.44 && p < 0.57) glint(mid + gap, 13, ice);
+      if (p > 0.88) glint(mid - gap, 13, violet);
     } else {
-      const hand = ease((p - 0.24) / 0.37),
-        drop = ease((p - 0.61) / 0.21);
-      person(mid - gap, false, null, walk, p > 0.21 && p < 0.61);
-      person(mid + gap, true, mint, walk);
-      const x = mix(mid - gap + 13, mid, hand),
-        y = base - 14 - Math.round(10 * hand) + Math.round(17 * drop);
-      outline(x - 5, y - 5, 11, 11, gold);
-      tick(x - 4, y, gold);
-      outline(mid - 11, base - 17, 23, 18, azure);
-      dot(mid - 13, base - 17, 27, 2, azure);
-      for (let i = 0; i < 3; i++) dot(mid - 7 + 5 * i, base - 3 - [4, 7, p > 0.78 ? 10 : 5][i], mint, 3, [4, 7, p > 0.78 ? 10 : 5][i]);
-      if (p > 0.82) tick(mid - 4, base - 24, mint);
+      const x = mid,
+        y = floor - 24;
+      actor(x - gap, 1, null, walking, p > 0.1 && p < 0.64);
+      actor(x + gap, -1, aqua, walking, false);
+      pixelShadow(x, floor + 2, 25);
+      // Isometric ballot box. Draw the lid first and mask the ticket below the slot.
+      for (let i = 0; i < 11; i++) box(x - 14 - i, y - 10 + i, 39, 1, i < 2 ? "#ceecff" : "#99cfe8");
+      box(x - 14, y - 6, 27, 4, "#235479");
+      box(x - 13, y - 5, 25, 2, ink);
+      const travel = ease((p - 0.17) / 0.38),
+        drop = ease((p - 0.56) / 0.25);
+      const bx = mix(x - gap + 23, x, travel),
+        by = mix(y - 12, y - 27, travel) + Math.round(24 * drop);
+      g.save();
+      g.beginPath();
+      g.rect(0, 0, w, drop > 0 ? y - 3 : g.canvas.height);
+      g.clip();
+      box(bx - 9, by, 20, 22, "#cb8239");
+      box(bx - 9, by, 18, 20, "#fff3cb");
+      box(bx - 9, by, 18, 2, "#fffef6");
+      check(bx - 6, by + 10, "#237166");
+      g.restore();
+      for (let i = 0; i < 10; i++) box(x + 15 + i, y - i, 1, 25, i === 0 ? "#9ac3dc" : "#26548a");
+      box(x - 24, y, 39, 25, "#365e99");
+      box(x - 23, y + 2, 36, 20, "#568cc1");
+      box(x - 25, y, 41, 4, "#a6e2fd");
+      box(x - 25, y + 4, 41, 2, "#294567");
+      box(x - 16, y + 8, 23, 11, "#d7f1f5");
+      for (let i = 0; i < 3; i++) {
+        const high = [4, 6, 3 + Math.round(drop * 5)][i];
+        box(x - 12 + i * 6, y + 18 - high, 4, high, "#287378");
+      }
+      if (drop > 0.98) glint(x + 2, y - 18, gold);
     }
   }
   function draw() {
