@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-<link rel="stylesheet" href="{{ '/assets/css/home-research.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/home-research.css' | relative_url }}?v=studio3">
 <div class="post about-page town-home">
   <header class="post-header">
     <div class="town-profile">
@@ -48,29 +48,11 @@ layout: default
       <p class="town-more"><a href="/news/">All news →</a></p>
     {% endif %}
     <div class="town-block">
-      <canvas aria-hidden="true" class="town-side" data-town="lane"></canvas>
+      <div class="town-scene" aria-hidden="true"><canvas data-town="debate"></canvas></div>
       <h2>selected publications</h2>
       {% include home-papers.liquid %}
     </div>
-    <div class="town-scene" aria-hidden="true"><canvas data-town="square"></canvas></div>
+    <div class="town-scene" aria-hidden="true"><canvas data-town="vote"></canvas></div>
     {% include home-practice.liquid %}
-    <h2>background</h2>
-    <p>
-      For my MSc in Computer Science at the University of Melbourne, I worked with Stephen Bird on my
-      <a href="/pubs/respeaking-word-spotting/">master’s thesis in natural language processing</a>. I spent much of a year in Australia’s Northern
-      Territory exploring how speech technology could help document Indigenous languages.
-    </p>
-    <p>
-      One idea was to ask someone to listen to a recording and repeat what they heard, a technique called <em>respeaking</em>. We could then use
-      speech recognition to find other instances of a word in the recordings. I
-      <a href="https://medium.com/@joshuacyyang/can-speech-technologies-save-indigenous-languages-from-dying-a135a88a0fe7"
-        >wrote about the fieldwork here</a
-      >.
-    </p>
-    <p>
-      At ETH Zurich, I did my PhD with Dirk Helbing in the <a href="https://coss.ethz.ch/">Computational Social Science Lab</a>, developing algorithms
-      for collective decision-making. I’m also affiliated with the <a href="https://www.cip.org/">Collective Intelligence Project</a>.
-    </p>
-    <p class="town-more"><a href="/teaching/">Teaching at ETH Zurich →</a></p>
   </article>
 </div>

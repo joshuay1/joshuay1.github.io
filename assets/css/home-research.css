@@ -213,39 +213,41 @@
     display: none;
   }
 }
-.town-home .town-block {
-  position: relative;
+
+.town-home .town-scene {
+  height: 100px;
+  margin-top: 1.3rem;
 }
-.town-block > h2 {
-  border-top: 1px solid var(--global-divider-color);
-  padding-top: 1.3rem;
-  margin: 2.15rem 0 0.95rem;
+.town-home .town-path {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  gap: 0;
+  margin-top: 1.3rem;
+}
+.town-home .town-motion {
+  grid-column: 3;
+  color: var(--global-text-color);
+}
+.town-home .town-block > h2 {
   font-size: 1.5rem;
-}
-.town-side {
-  display: none;
-}
-@media (min-width: 1120px) {
-  .town-side {
-    display: block;
-    position: absolute;
-    left: -124px;
-    top: 16px;
-    width: 90px;
-    height: min(86%, 640px);
-    pointer-events: none;
-    image-rendering: pixelated;
-    opacity: 0.72;
-  }
+  margin: 0.72rem 0 1rem;
 }
 @media (max-width: 575px) {
-  .town-block > h2 {
+  .town-home .town-scene {
+    height: 84px;
+  }
+  .town-home .town-block > h2 {
     font-size: 1.35rem;
-    margin-top: 1.7rem;
   }
 }
 @media print {
-  .town-side {
+  .town-home .town-scene,
+  .town-home .town-path {
     display: none;
   }
+}
+
+.town-path .town-scene {
+  grid-column: 2;
+  margin: 0;
 }

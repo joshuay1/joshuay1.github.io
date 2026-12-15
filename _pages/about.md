@@ -8,8 +8,10 @@ profile:
 news: true
 ---
 
-Hi, I’m Josh 👋🏽 I’m a postdoc working on **AI safety and multi-agent systems** in [Michiel Bakker](https://miba.dev/)’s group at MIT’s [Laboratory for Information and Decision Systems](https://lids.mit.edu/).
+Hello 👋🏽 I’m Josh, a **postdoctoral researcher at MIT** in [Michiel Bakker](https://miba.dev/)’s group at the [Laboratory for Information and Decision Systems (LIDS)](https://lids.mit.edu/).
 
-If two language model agents disagree and one changes its mind, can we trace that change to a particular argument? I build agents that let us inspect how they weigh evidence. Now I’m asking a related question about AI development. When agents help build new models, how can independent auditors verify what happened during training and evaluation?
+I work on **AI safety, multi-agent systems and collective intelligence**. I study how language model agents update their beliefs and coordinate with one another. I also work on methods for independently auditing frontier AI companies.
 
-I did my **MSc in Computer Science (NLP)** at the University of Melbourne and my PhD in computational social science at ETH Zurich.
+I completed my **PhD in computational social science at ETH Zurich** with Dirk Helbing in the [Computational Social Science Lab](https://coss.ethz.ch/). My work on voting algorithms and computational social choice led me to study how groups of AI agents make decisions.
+
+I hold an **MSc in Computer Science (NLP)** from the University of Melbourne. For my [master’s thesis](/pubs/respeaking-word-spotting/), I worked with Stephen Bird on speech recognition for Indigenous languages in [Australia’s Northern Territory](https://medium.com/@joshuacyyang/can-speech-technologies-save-indigenous-languages-from-dying-a135a88a0fe7).
