@@ -496,3 +496,50 @@ html[data-theme="dark"] .pixel-world {
     left: 100%;
   }
 }
+#places-heading {
+  scroll-margin-top: 5rem;
+}
+.atlas-map.orbit {
+  max-width: min(465px, 58svh);
+  margin: 0 auto;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.orbit:active {
+  cursor: grabbing;
+}
+.atlas-map.orbit [hidden],
+.atlas-map.orbit button::after {
+  display: none;
+}
+.atlas-map.orbit button {
+  width: 44px;
+  height: 44px;
+}
+.atlas-map.orbit button canvas {
+  width: 23px;
+  pointer-events: none;
+  filter: drop-shadow(2px 0 #091829) drop-shadow(-2px 0 #091829) drop-shadow(0 2px #091829) drop-shadow(0 -2px #091829);
+}
+.orbit button[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 14px;
+  height: 8px;
+  background: var(--marker);
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 75% 40%, 75% 70%, 60% 70%, 60% 100%, 40% 100%, 40% 70%, 25% 70%, 25% 40%, 0 40%);
+}
+.orbit-hint {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--global-text-color-light);
+  margin: 0 0 1.15rem;
+}
+@media (max-width: 440px) {
+  .atlas-map.orbit button canvas {
+    width: 19px;
+  }
+}

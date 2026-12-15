@@ -293,6 +293,7 @@
       const shift = i % 8;
       return (bits.charCodeAt(i >> 3) & (128 >> shift)) !== 0;
     }
+    const spinning = typeof window.startPixelGlobe === "function";
     const markers = locations.map((row, i) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -305,7 +306,7 @@
       icon.width = 9;
       icon.height = 14;
       button.appendChild(icon);
-      button.addEventListener("click", () => select(i));
+      if (!spinning) button.addEventListener("click", () => select(i));
       map.appendChild(button);
       return button;
     });
@@ -358,12 +359,19 @@
     }
     nav.querySelectorAll("button").forEach((button, i) => {
       button.hidden = false;
-      button.addEventListener("click", () => select(current + (i ? 1 : -1)));
+      if (!spinning) button.addEventListener("click", () => select(current + (i ? 1 : -1)));
     });
     map.hidden = false;
     select(current);
+    if (spinning) window.startPixelGlobe(map, nav, markers, locations, select, current, () => paused, clamp);
     new MutationObserver(() => select(current)).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   }
-  setupAtlas();
   setMode();
+  if (new URLSearchParams(location.search).get("view") === "globe") {
+    const src = new URL("pixel-globe.js?v=1", document.currentScript.src);
+    const script = document.createElement("script");
+    script.src = src.href;
+    script.onload = script.onerror = setupAtlas;
+    document.head.appendChild(script);
+  } else setupAtlas();
 })();
