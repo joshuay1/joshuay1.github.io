@@ -367,7 +367,7 @@
     new MutationObserver(() => select(current)).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   }
   setMode();
-  if (new URLSearchParams(location.search).get("view") === "globe") {
+  if (new URLSearchParams(location.search).get("view") !== "map") {
     const src = new URL("pixel-globe.js?v=1", document.currentScript.src);
     const script = document.createElement("script");
     script.src = src.href;
