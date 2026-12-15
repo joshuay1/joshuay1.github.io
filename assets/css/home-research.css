@@ -491,7 +491,7 @@ html[data-theme="dark"] .pixel-world {
   .atlas-map button[aria-pressed="true"]::after {
     color: var(--marker);
   }
-  .atlas-map button:nth-of-type(5)::after {
+  .atlas-map button[aria-label="Sweden"]::after {
     right: auto;
     left: 100%;
   }

@@ -274,11 +274,14 @@
     const board = map.querySelector("canvas").getContext("2d");
     // Longitude, latitude, robot position (%) and dark/light accents, in caption order.
     const locations = [
-      [149.13, -35.28, 92, 55, "#ffbc64", "#944900"],
-      [120.96, 23.7, 89, 23, "#ff94b4", "#9a2755"],
+      [149.13, -35.28, 92, 53, "#ffbc64", "#944900"],
+      [120.96, 23.7, 89, 21, "#ff94b4", "#9a2755"],
       [114.17, 22.32, 69, 45, "#c49eff", "#713aac"],
-      [144.96, -37.81, 74, 82, "#91ceff", "#185392"],
-      [8.54, 47.38, 45, 16, "#ffe483", "#805700"],
+      [144.96, -37.81, 81, 88, "#91ceff", "#185392"],
+      [16, 62, 61, 12, "#7ee5ff", "#00657d"],
+      [130.84, -12.46, 65, 77, "#a1ec86", "#326216"],
+      [8.54, 47.38, 43, 47, "#ffe483", "#805700"],
+      [10.45, 51.16, 42, 14, "#ff9281", "#962f26"],
       [-71.06, 42.36, 24, 17, "#6df3cb", "#096958"],
     ];
     // Natural Earth public domain 110m land mask, 144 x 72, north edge at 95°.
@@ -335,7 +338,7 @@
         if (active) {
           board.strokeStyle = color;
           board.lineWidth = 2;
-          board.strokeRect(px - 9, py - 9, 18, 18);
+          board.strokeRect(px - 7, py - 7, 14, 14);
         }
         const button = markers[i];
         button.setAttribute("aria-pressed", String(active));
