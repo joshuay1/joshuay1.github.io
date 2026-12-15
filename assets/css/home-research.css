@@ -428,7 +428,7 @@ html[data-theme="dark"] .pixel-world {
 }
 .atlas-map button canvas {
   width: 68%;
-  filter: drop-shadow(0 2px 1px #07132190);
+  filter: drop-shadow(0 2px 0 #07132190);
   transition: transform 0.18s ease;
 }
 .atlas-map button[aria-pressed="true"] canvas,
