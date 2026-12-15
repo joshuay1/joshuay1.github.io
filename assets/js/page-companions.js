@@ -328,5 +328,116 @@
   sizes.observe(document.querySelector(".town-home"));
   pages.forEach((el) => sizes.observe(el));
   new MutationObserver(requestDraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  function setupAtlas() {
+    const map = document.querySelector(".atlas-map");
+    if (!map) return;
+    const nav = map.nextElementSibling;
+    const captions = [...nav.querySelectorAll("p")];
+    const board = map.querySelector("canvas").getContext("2d");
+    // Longitude, latitude, robot position (%) and dark/light accents, in caption order.
+    const locations = [
+      [149.13, -35.28, 92, 55, "#ffbc64", "#944900"],
+      [120.96, 23.7, 89, 23, "#ff94b4", "#9a2755"],
+      [114.17, 22.32, 69, 45, "#c49eff", "#713aac"],
+      [144.96, -37.81, 74, 82, "#91ceff", "#185392"],
+      [8.54, 47.38, 45, 16, "#ffe483", "#805700"],
+      [-71.06, 42.36, 24, 17, "#6df3cb", "#096958"],
+    ];
+    // Natural Earth public domain 110m land mask, 240 x 120, north edge at 95°.
+    const bits = atob(
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/+AAf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf////////8AAL/gB+AAAA/AAAAAAAAAAAAAAAAOe/////////AAA//AAAAAAAP+AAAAAAAAAAAAAADuf//9/////+AAAP+AAAAAAAA+AAAAAAAAAAAAAAP/3//4f/////AAADAAAAP8AA//+AAfgAAAAAAAAA//z//gAP////AAAAAAAAfAAH//8AAf+AAAAAAAAA/////8AD///+AAAAAAADwD5/////wHAAAAwAGAAA//5///AD///8AAAACgADwP//////7/+IABgB//4/d/++//4B///8AAAA/8AB7v/////////+19wP//////9//P8A///wAAAD//jh///////////////D/////////N/g//4AQAAH//9/////////////////////////+P/g//Af4AAP//////////////////vn///////////Af4AP4AAf//////////////////B3////////L/+AP4ABAAH/P/////////////////AH///////8Av0AHwAAAAH/P////////////////4AP///////4APzAAwAAAAH/v//////////////z5AAA/gD////+Af/gAAAAAOHfH////////////8DPgAAA/AA/////wP/wAAAAAeB+P////////////4AfgAAD4AAP///////8AAAAA/B//////////////wAfgAACAAAf/////f/+AAAAB/n///////////////AeAAAAAAAf/////f//AAAAB/////////////////AMAAAAAAAD///////+AAAAAP////////////////AIAAAAAAAD///////vgAAAAP////////////////gAAAAAAAAA///////fgAAAAH/////9//////////AAAAAAAAAAf//////7gAAAAB/////g/////////7AAAAAAAAAAf//////wAAAAAB///3/g/////////zgAAAAAAAAA//////2AAAAAB////wPg/////////nwAAAAAAAAAf/////wAAAAAB/5///vwf///////8HAAAAAAAAAAf/////gAAAAAB/hn///4f///////4GAAAAAAAAAAf////+AAAAAAB/hvf//w///////9wOAAAAAAAAAAP////8AAAAAAA//+O//w///////94cAAAAAAAAAAP////8AAAAAAAf/wPf/////////478AAAAAAAAAAH////8AAAAAAA//wCH/////////4/4AAAAAAAAAAB////wAAAAAAB//+cB/////////4PgAAAAAAAAAAA////AAAAAAAB//////////////8MAAAAAAAAAAAA////gAAAAAAB//////////////8AAAAAAAAAAAAAf/4DgAAAAAAH//////////////8AAAAAAAAAAAAAf/wD4AAAAAAP//////////////4AAAAAAAAAAAAAH/wB4AAAAAAf//////+///////8AAAAAAAAAAAAAH/gD4AAAAAAf///////8P/////sAAAAAAAAYAAAACfgX4AAAAAA//////v/8D/////IAAAAAAAAOAAAAAfx4eAAAAAA//////v/8D/+f/QAAAAAAAAAGAAAAAf7wP8AAAAAf/////n/4A/4P+4IAAAAAAAAAAAAAAP/wf+AAAAAf/////3/wA/wP+gMAAAAAAAAAAAAAAB/8AAAAAAA//////7/gAfgP/gcAAAAAAAAAAAAAAAD+AAAAAAA///////+AAfAB/gcAAAAAAAAAAAAAAAB+AAAAAAA///////4AAfAB/gPAAAAAAAAAAAAAAAAeD4AAAAA//////+eAAPABvgfAAAAAAAAAAAAAAAAO3/wAAAAP//////+AAPABvA3AAAAAAAAAAAAAAAAH//4AAAAP//////8AAHgBmA3gAAAAAAAAAAAAAAAB//8AAAAH//////4AAFgBwBngAAAAAAAAAAAAAAAAP//gAAAD//////4AABgG4DzgAAAAAAAAAAAAAAAAP//wAAAB+H////wAAAAH4HwAAAAAAAAAAAAAAAAAf//wAAAAAA////wAAAAD8fgQAAAAAAAAAAAAAAAA///4AAAAAA////AAAAAB8//wAAAAAAAAAAAAAAAA///+AAAAAB///+AAAAAA8/+XAAAAAAAAAAAAAAAA////wAAAAB///8AAAAAAefeH8AAAAAAAAAAAAAAA////+AAAAA///4AAAAAAefd//jgAAAAAAAAAAAAB/////gAAAAf//4AAAAAAODeD//wAAAAAAAAAAAAB/////gAAAAP//4AAAAAAH8cBP+YAAAAAAAAAAAAA/////gAAAAP//4AAAAAAD/9gf4PAAAAAAAAAAAAAf////gAAAAP//4AAAAAAAD/gDeDAAAAAAAAAAAAAf////AAAAAP//4AAAAAAAAKGDOBgAAAAAAAAAAAAP///+AAAAAP//8MAAAAAAAAHzAAAAAAAAAAAAAAAH///+AAAAAP//8cAAAAAAAB/jgAAAAAAAAAAAAAAH///+AAAAAf//88AAAAAAAD/zgAEAgAAAAAAAAAAB///8AAAAAf//58AAAAAAAH//wAEDAAAAAAAAAAAA///8AAAAAf//h4AAAAAAAH//wAADAAAAAAAAAAAAf//8AAAAAP//B4AAAAAAA///8AYAAAAAAAAAAAAAf//4AAAAAP//DwAAAAAAD///8AcAAAAAAAAAAAAAf//4AAAAAH//DwAAAAAAH///+AMAAAAAAAAAAAAAf//AAAAAAH//BwAAAAAAH////AAAAAAAAAAAAAAA//8AAAAAAH/+BgAAAAAAH////gAAAAAAAAAAAAAA//8AAAAAAD/8AAAAAAAAH////gAAAAAAAAAAAAAA//8AAAAAAD/8AAAAAAAAD////gAAAAAAAAAAAAAA//4AAAAAAB/4AAAAAAAAD////gAAAAAAAAAAAAAA//wAAAAAAA/4AAAAAAAAB////AAAAAAAAAAAAAAA//gAAAAAAB/gAAAAAAAAD/B//AAAAAAAAAAAAAAA//gAAAAAAA4AAAAAAAAAD0A/+AAYAAAAAAAAAAAB/+AAAAAAAAAAAAAAAAAAAAAP+AAcAAAAAAAAAAAD/8AAAAAAAAAAAAAAAAAAAAAH8AAPAAAAAAAAAAAD/4AAAAAAAAAAAAAAAAAAAAABwAAeAAAAAAAAAAAD/gAAAAAAAAAAAAAAAAAAAAAA4AA8AAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAA4AA4AAAAAAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAYADwAAAAAAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAH+AAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAH4cAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    );
+    function land(x, y) {
+      const i = y * 240 + x;
+      return (bits.charCodeAt(i >> 3) & (128 >> (i % 8))) !== 0;
+    }
+    const markers = locations.map((row, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.style.setProperty("--marker", row[4]);
+      button.style.left = row[2] + "%";
+      button.style.top = row[3] + "%";
+      button.setAttribute("aria-label", captions[i].firstElementChild.textContent);
+      button.title = captions[i].textContent;
+      const icon = document.createElement("canvas");
+      icon.width = 15;
+      icon.height = 20;
+      button.appendChild(icon);
+      button.addEventListener("click", () => select(i));
+      map.appendChild(button);
+      return button;
+    });
+    let current = locations.length - 1;
+    function select(index) {
+      current = (index + locations.length) % locations.length;
+      const dark = root.dataset.theme === "dark";
+      board.clearRect(0, 0, 720, 360);
+      for (let y = 0; y < 120; y++)
+        for (let x = 0; x < 240; x++) {
+          if (!land(x, y)) continue;
+          const edge = !land(x, y + 1),
+            coast = !land(x, y - 1);
+          const speck = (x * 19 + y * 31 + x * y) % 17 < 3;
+          board.fillStyle = dark
+            ? edge
+              ? "#1a3944"
+              : coast
+                ? "#57867f"
+                : speck
+                  ? "#31565b"
+                  : "#29494f"
+            : edge
+              ? "#90bdb6"
+              : coast
+                ? "#83aca4"
+                : speck
+                  ? "#bfdcd4"
+                  : "#cbe5df";
+          board.fillRect(x * 3, y * 3, 3, 3);
+        }
+      locations.forEach(([lon, lat, x, y, bright, deep], i) => {
+        const active = i === current;
+        const color = dark ? bright : deep;
+        const px = Math.round((180 + lon) * 2),
+          py = Math.round((95 - lat) * 2);
+        const dx = Math.round(7.2 * x) - px,
+          dy = Math.round(3.6 * y) - py;
+        const steps = Math.max(Math.abs(dx), Math.abs(dy));
+        board.fillStyle = color;
+        for (let k = 0; k < steps; k += 2) board.fillRect(px + Math.round((k * dx) / steps), py + Math.round((k * dy) / steps), 2, 2);
+        board.fillStyle = dark ? "#06171f" : "#ffffff";
+        board.fillRect(px - 6, py - 6, 12, 12);
+        board.fillStyle = color;
+        board.fillRect(px - 4, py - 4, 8, 8);
+        if (active) {
+          board.strokeStyle = color;
+          board.lineWidth = 2;
+          board.strokeRect(px - 9, py - 9, 18, 18);
+        }
+        const button = markers[i];
+        button.setAttribute("aria-pressed", String(active));
+        captions[i].hidden = !active;
+        if (active) nav.style.setProperty("--place-color", color);
+        const ctx = button.firstChild.getContext("2d");
+        const colors = ["", bright, deep, "#fffce1", "#112239", "#ffffff"];
+        const pattern = bot.concat(["....22...22....", "....11...11....", "...111...111...", "...222...222..."]);
+        pattern.forEach((line, b) =>
+          [...line].forEach((v, a) => {
+            if (v === ".") return;
+            ctx.fillStyle = colors[v];
+            ctx.fillRect(a, b, 1, 1);
+          })
+        );
+      });
+    }
+    nav.querySelectorAll("button").forEach((button, i) => {
+      button.hidden = false;
+      button.addEventListener("click", () => select(current + (i ? 1 : -1)));
+    });
+    map.hidden = false;
+    select(current);
+    new MutationObserver(() => select(current)).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+  setupAtlas();
   setMode();
 })();
