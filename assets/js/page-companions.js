@@ -287,7 +287,8 @@
     );
     function land(x, y) {
       const i = y * 144 + x;
-      return (bits.charCodeAt(i >> 3) & (128 >> (i % 8))) !== 0;
+      const shift = i % 8;
+      return (bits.charCodeAt(i >> 3) & (128 >> shift)) !== 0;
     }
     const markers = locations.map((row, i) => {
       const button = document.createElement("button");
