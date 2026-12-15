@@ -229,7 +229,7 @@
   .town-side {
     display: block;
     position: absolute;
-    right: calc(100% + 34px);
+    left: -124px;
     top: 16px;
     width: 90px;
     height: min(86%, 640px);
