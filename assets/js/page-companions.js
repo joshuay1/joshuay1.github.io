@@ -64,35 +64,27 @@
       requestDraw();
     });
   }
-  function paint(canvas, p) {
+  function paint(canvas, dt) {
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
     if (!width || !height) return;
-    const h = 76,
-      w = Math.round((width * h) / height);
+    const h = canvas.dataset.project ? 72 : canvas === margin ? Math.round(height / 1.25) : 76,
+      w = canvas.dataset.project ? 72 : Math.round((width * h) / height);
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
     const g = canvas.getContext("2d");
     if (!g) return;
     g.clearRect(0, 0, w, h);
     const dark = root.dataset.theme === "dark";
-    const mid = Math.floor(w / 2),
-      floor = 64,
+    const floor = 64,
       ink = "#101a2b",
       shadow = dark ? "#192739" : "#d8e2e2",
       mint = "#74efc7",
       ice = "#91caff",
-      violet = "#c8a4ff",
-      gold = "#ffbd63";
-    const accent = dark ? mint : "#167b6d";
+      violet = "#c8a4ff";
     function box(x, y, a, b, c) {
       g.fillStyle = c;
       g.fillRect(Math.round(x), Math.round(y), a, b);
-    }
-    function glint(x, y, c) {
-      box(x - 2, y, 5, 1, c);
-      box(x, y - 2, 1, 5, c);
-      box(x, y, 1, 1, "#ffffed");
     }
     function check(x, y, c) {
       for (let i = 0; i < 4; i++) box(x + i, y + i, 2, 2, c);
@@ -101,11 +93,29 @@
     function pixelShadow(x, y, r) {
       box(x - r, y, 2 * r, 3, shadow);
     }
-    function actor(x, side, palette, walking, reach) {
+    function actor(x, side, palette, walking, reach, person) {
       const robot = !!palette,
-        rows = robot ? bot : human;
-      const colors = robot ? [null, palette[0], palette[1], "#ffffe9", ink, "#163347"] : [null, "#ffca74", "#a95731", "#ffdea9", ink, "#f19047"];
-      const phase = walking ? Math.floor(24 * p) % 4 : 1,
+        rows = robot ? bot : human.slice();
+      if (!robot && person.id === 4) {
+        rows[0] = "..22222..";
+        rows[1] = ".2222222.";
+        rows[2] = ".22222222";
+        rows[5] = ".22333333";
+        rows[6] = ".2233333.";
+      }
+      if (!robot && person.id === 5) {
+        rows[0] = "..11111..";
+        rows[2] = ".11111111";
+        rows[4] = ".12444444";
+      }
+      const colors = robot
+        ? [null, palette[0], palette[1], "#ffffe9", ink, "#163347"]
+        : person.id === 4
+          ? [null, "#86cfff", "#75413b", "#c58a68", ink, "#598acd"]
+          : person.id === 5
+            ? [null, "#ff9eb6", "#62374c", "#ffdbac", ink, "#c06088"]
+            : [null, "#ffca74", "#a95731", "#ffdea9", ink, "#f19047"];
+      const phase = walking ? Math.floor(person.step) % 4 : 1,
         bob = Number(phase % 2 === 0);
       const y = floor - bob * 2;
       pixelShadow(x, floor + 1, 17);
@@ -162,86 +172,159 @@
         box(x + j * 10 - 3, y - 1 - b, 6, 6, ink);
       }
     }
-    const entry = ease(p / 0.26),
-      walking = p > 0 && p < 0.26;
-    const gap = mix(Math.min(mid - 18, 92), Math.min(mid - 20, 55), entry);
-    const aqua = [mint, "#28877b"],
-      blue = [ice, "#4168a5"],
-      purple = [violet, "#7654ae"];
-    if (canvas.dataset.town === "audit") {
-      const travel = ease((p - 0.18) / 0.39);
-      const x = mix(mid + gap - 30, mid - 5, travel),
-        y = floor - 22 - Math.round(10 * Math.sin(travel * Math.PI));
-      actor(mid - gap, 1, aqua, walking, false);
-      actor(mid + gap, -1, null, walking, p > 0.08 && p < 0.55);
-      documentAt(x, y);
-      if (p > 0.42) {
-        const a = ease((p - 0.42) / 0.17),
-          scan = ease((p - 0.53) / 0.3);
-        lens(mix(mid - gap + 21, x - 6, a), mix(floor - 17, y - 7, a) + Math.round(10 * scan));
+    if (canvas.dataset.project) {
+      const icon = canvas.dataset.project;
+      if (icon === "audit") {
+        documentAt(28, 27);
+        lens(46, 39);
       }
-      if (p > 0.83) {
-        check(x + 20, y - 6, accent);
-        glint(x + 30, y - 18, gold);
+      if (icon === "debate") {
+        speech(26, 17, -1, ["", "", "#91d9ff", "#58a7dc"], 0);
+        speech(47, 42, 1, ["", "", "#d4bbff", "#a17bde"], 1);
       }
-    } else if (canvas.dataset.town === "debate") {
-      actor(mid - gap, 1, blue, walking, false);
-      actor(mid + gap, -1, purple, walking, false);
-      const a = ease((p - 0.12) / 0.36),
-        b = ease((p - 0.52) / 0.35);
-      const x = mix(mid - 18, mid + 13, a);
-      if (p < 0.58) speech(x, 25 - Math.round(7 * Math.sin(Math.PI * a)), -1, ["#255181", "#e8fbff", "#91d9ff", "#58a7dc"], a);
-      else speech(mix(mid + 16, mid - 15, b), 25 - Math.round(6 * Math.sin(Math.PI * b)), 1, ["#543785", "#fff3ff", "#d4bbff", "#a17bde"], b);
-      if (p > 0.44 && p < 0.57) glint(mid + gap, 13, ice);
-      if (p > 0.88) glint(mid - gap, 13, violet);
-    } else {
-      const x = mid,
-        y = floor - 24;
-      actor(x - gap, 1, null, walking, p > 0.1 && p < 0.64);
-      actor(x + gap, -1, aqua, walking, false);
-      pixelShadow(x, floor + 2, 25);
-      // Isometric ballot box. Draw the lid first and mask the ticket below the slot.
-      for (let i = 0; i < 4; i++) box(x - 15 - i * 3, y - 12 + i * 3, 39, 3, "#99cfe8");
-      box(x - 12, y - 6, 24, 3, ink);
-      const travel = ease((p - 0.17) / 0.38),
-        drop = ease((p - 0.56) / 0.25);
-      const bx = mix(x - gap + 23, x, travel),
-        by = mix(y - 12, y - 27, travel) + Math.round(24 * drop);
+      if (icon === "vote") {
+        for (let i = 0; i < 4; i++) box(21 - i * 3, 23 + i * 3, 39, 3, "#99cfe8");
+        box(24, 29, 24, 3, ink);
+        box(26, 6, 20, 24, "#cb8239");
+        box(26, 6, 18, 21, "#fff3cb");
+        check(29, 16, "#237166");
+        for (let i = 0; i < 3; i++) box(51 + i * 3, 32 - 3 * i, 3, 24, "#26548a");
+        box(12, 35, 39, 24, "#568cc1");
+        box(12, 35, 39, 3, "#294567");
+        box(21, 41, 21, 12, "#d7f1f5");
+        [3, 9, 6].forEach((n, i) => box(24 + i * 6, 53 - n, 3, n, "#287378"));
+      }
+      return;
+    }
+    const edge = canvas === margin;
+    const span = edge ? h : w;
+    let scene = worlds.get(canvas);
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const costumes = [[mint, "#28877b"], null, [violet, "#7654ae"], [ice, "#4168a5"], null, null];
+    function newcomer(x, d, id) {
+      return { x, d, id, speed: rand(20, 37), step: rand(0, 4), pause: 0, wait: rand(2, 6), lane: rand(-4, 4) };
+    }
+    if (!scene || scene.span !== span) {
+      const start = pages.indexOf(canvas) * 2;
+      const center = span * 0.5;
+      scene = {
+        span,
+        actors: [newcomer(center - Math.min(span * 0.32, 87), 1, start % 6), newcomer(center + Math.min(span * 0.32, 84), -1, (start + 1) % 6)],
+        talk: 0,
+        cool: 0,
+      };
+
+      worlds.set(canvas, scene);
+    }
+    const crew = scene.actors;
+    if (!paused) {
+      scene.cool -= dt;
+      if (scene.talk > 0) {
+        scene.talk -= dt;
+        if (scene.talk <= 0) {
+          for (const a of scene.pair) {
+            a.d *= -1;
+            a.wait = rand(2, 6);
+            a.pause = 0;
+            a.speed = rand(22, 40);
+          }
+          scene.cool = 1.6;
+        }
+      }
+      for (const a of crew) {
+        if (scene.talk > 0 && scene.pair.includes(a)) continue;
+        a.pause -= dt;
+        if (a.pause > 0) continue;
+        a.wait -= dt;
+        if (a.wait < 0) {
+          a.pause = rand(0.25, 1);
+          a.wait = rand(2, 6);
+          if (Math.random() < 0.24 && crew.every((b) => a === b || Math.abs(a.x - b.x) > 110)) a.d *= -1;
+        }
+        a.x += a.speed * dt * a.d;
+        a.step += dt * 8;
+        if (a.x < -26 || a.x > span + 26) {
+          const others = crew.filter((b) => b !== a);
+          const ids = costumes.map((_, i) => i).filter((i) => i !== a.id && !others.some((b) => b.id === i));
+          Object.assign(a, newcomer(a.x < 0 ? -25 : span + 25, a.x < 0 ? 1 : -1, ids[Math.floor(Math.random() * ids.length)]));
+        }
+      }
+      if (scene.talk <= 0 && scene.cool <= 0) {
+        const ordered = crew.slice().sort((a, b) => a.x - b.x);
+        for (let i = 1; i < ordered.length; i++) {
+          const a = ordered[i - 1],
+            b = ordered[i];
+          if (a.d > 0 && b.d < 0 && b.x - a.x < (edge ? 87 : 78) && a.x > 14 && b.x < span - 14) {
+            scene.pair = [a, b];
+            scene.talk = scene.duration = rand(2.2, 3.6);
+            scene.first = Math.random() < 0.5 ? 0 : 1;
+            break;
+          }
+        }
+      }
+    }
+    const talking = scene.talk > 0;
+    const turn = talking ? (scene.duration - scene.talk) / scene.duration : 0;
+    const speaker = talking ? scene.pair[(scene.first + Math.floor(turn * 2)) % 2] : null;
+    for (const [idx, a] of crew.entries()) {
+      const still = paused || (talking && scene.pair.includes(a)) || a.pause > 0;
+      const x = edge ? w * 0.5 + (idx % 2 === 0 ? -1 : 1) * Math.min(22, w * 0.18) + Math.sin(a.x * 0.019) * 6 : a.x;
+      const y = edge ? a.x + 19 : 66 + a.lane;
+      const facing = edge ? (idx % 2 === 0 ? 1 : -1) : a.d;
       g.save();
-      g.beginPath();
-      g.rect(0, 0, w, drop > 0 ? y - 3 : g.canvas.height);
-      g.clip();
-      box(bx - 9, by, 20, 22, "#cb8239");
-      box(bx - 9, by, 18, 20, "#fff3cb");
-      box(bx - 9, by, 18, 2, "#fffef6");
-      check(bx - 6, by + 10, "#237166");
+      g.translate(0, Math.round(y) - floor);
+      actor(Math.round(x), facing, costumes[a.id], !still, a === speaker, a);
       g.restore();
-      for (let i = 0; i < 3; i++) box(x + 15 + i * 3, y - 3 * i - 3, 3, 24, "#26548a");
-      box(x - 24, y, 39, 24, "#568cc1");
-      box(x - 24, y, 39, 3, "#294567");
-      box(x - 15, y + 6, 21, 12, "#d7f1f5");
-      for (let i = 0; i < 3; i++) {
-        const height = [3, 9, 3 + Math.round(drop * 2) * 3][i];
-        box(x - 12 + i * 6, y + 18 - height, 3, height, "#287378");
+      if (a === speaker) {
+        const bx = edge ? x + facing * 25 : (scene.pair[0].x + scene.pair[1].x) / 2;
+        const by = edge ? y - 42 : 20;
+        g.save();
+        g.translate(Math.round(bx), Math.round(by));
+        g.scale(0.75, 0.75);
+        speech(0, 0, -facing, ["", "", costumes[a.id] ? costumes[a.id][0] : "#ffcf89", "#6985a1"], turn * 3);
+        g.restore();
       }
-      if (drop > 0.98) glint(x + 2, y - 18, gold);
     }
   }
-  function draw() {
+  const worlds = new WeakMap();
+  const projects = [...document.querySelectorAll("canvas[data-project]")];
+  const margin = document.createElement("canvas");
+  margin.className = "roaming-edge";
+  margin.setAttribute("aria-hidden", "true");
+  document.querySelector(".town-home").appendChild(margin);
+  pages.push(margin);
+  let previous = 0,
+    timer;
+  function draw(time) {
     frame = 0;
-    for (const canvas of pages) {
-      const r = canvas.getBoundingClientRect();
-      const p = paused ? 0.9 : clamp((0.92 - (r.top + r.height / 2) / innerHeight) / 0.67);
-      paint(canvas, p);
+    clearTimeout(timer);
+    const dt = previous ? Math.min(0.08, (time - previous) / 1000) : 0;
+    previous = time;
+    const gutter = document.querySelector(".town-home").getBoundingClientRect().left - 20;
+    margin.style.display = gutter >= 145 && !paused ? "block" : "none";
+    margin.style.width = Math.min(235, gutter) + "px";
+    let moving = false;
+    for (const c of pages) {
+      const r = c.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
+      paint(c, dt);
+      moving = true;
     }
+    if (!paused && moving && !document.hidden) timer = setTimeout(requestDraw, 40);
   }
+  function updateIcons() {
+    projects.forEach((c) => paint(c, 0));
+    requestDraw();
+  }
+  updateIcons();
+  document.addEventListener("visibilitychange", requestDraw);
   function requestDraw() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
   function setMode() {
     toggle.hidden = false;
     toggle.dataset.state = paused ? "off" : "on";
-    toggle.title = paused ? "Enable scroll animations" : "Pause scroll animations";
+    toggle.title = paused ? "Enable animations" : "Pause animations";
     toggle.setAttribute("aria-label", toggle.title);
     requestDraw();
   }
@@ -256,7 +339,7 @@
   window.addEventListener(
     "scroll",
     () => {
-      if (!paused) requestDraw();
+      requestDraw();
     },
     { passive: true }
   );
@@ -265,7 +348,7 @@
   const sizes = new ResizeObserver(requestDraw);
   sizes.observe(document.querySelector(".town-home"));
   pages.forEach((el) => sizes.observe(el));
-  new MutationObserver(requestDraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  new MutationObserver(updateIcons).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   function setupAtlas() {
     const map = document.querySelector(".atlas-map");
     if (!map) return;
@@ -368,7 +451,7 @@
   }
   setMode();
   if (new URLSearchParams(location.search).get("view") !== "map") {
-    const src = new URL("pixel-globe.js?v=1", document.currentScript.src);
+    const src = new URL("pixel-globe.js?v=2", document.currentScript.src);
     const script = document.createElement("script");
     script.src = src.href;
     script.onload = script.onerror = setupAtlas;

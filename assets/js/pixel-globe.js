@@ -5,7 +5,15 @@ window.startPixelGlobe = function globePreview(map, nav, markers, locations, sel
   const hint = document.createElement("div");
   hint.className = "orbit-hint";
   hint.textContent = "Drag to spin · Tap an agent";
-  map.after(hint);
+  nav.after(hint);
+  map.tabIndex = 0;
+  map.setAttribute("aria-label", "Spin the globe or use the left and right arrow keys to explore places");
+  map.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      fly(active + (e.key === "ArrowRight" ? 1 : -1));
+    }
+  });
   map.classList.add("orbit");
   map.querySelector("canvas").hidden = true;
   map.prepend(globe);
@@ -76,17 +84,18 @@ window.startPixelGlobe = function globePreview(map, nav, markers, locations, sel
     const scale = 144 / map.clientWidth,
       dist = Math.max(17, 46 * scale);
     let near = -1,
-      best = 0;
+      best = -2;
     for (const { i, lng, c: cc, s: ss } of places) {
       const t = (lng - lon) * rad,
         depth = cc * Math.cos(t) * c + ss * s;
       const button = markers[i];
       button.hidden = depth <= 0.16;
-      if (button.hidden) continue;
+
       if (depth > best) {
         near = i;
         best = depth;
       }
+      if (button.hidden) continue;
       const x = size + R * cc * Math.sin(t),
         y = size - R * (ss * c - cc * Math.cos(t) * s);
       visible.push({ i, x, y, u: x + offsets[i][0], v: y + offsets[i][1] });
@@ -168,8 +177,12 @@ window.startPixelGlobe = function globePreview(map, nav, markers, locations, sel
     drag.time = e.timeStamp;
     lon = next;
     lat = Math.max(-72, Math.min(72, drag.b + dy * factor));
-    draw();
+    follow();
   });
+  function follow() {
+    const nearest = draw();
+    if (nearest !== active) change(nearest);
+  }
   function finish(e) {
     if (!drag || drag.id !== e.pointerId) return;
     let speed = isPaused() || e.timeStamp - drag.time > 85 ? 0 : Math.max(-0.55, Math.min(0.55, drag.speed));
@@ -181,15 +194,8 @@ window.startPixelGlobe = function globePreview(map, nav, markers, locations, sel
       last = now;
       lon += dt * speed;
       speed *= Math.exp(-dt / 205);
-      const nearest = draw();
+      follow();
       if (!isPaused() && Math.abs(speed) > 0.012) raf = requestAnimationFrame(coast);
-      else if (nearest >= 0) change(nearest);
-      else {
-        active = -1;
-        markers.forEach((b) => b.setAttribute("aria-pressed", "false"));
-        nav.querySelectorAll("p").forEach((p) => (p.hidden = true));
-        hint.textContent = "Keep spinning or use the arrows";
-      }
     }
     coast(last);
   }

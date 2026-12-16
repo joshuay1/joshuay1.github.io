@@ -1,19 +1,32 @@
 <h2>current research</h2>
 <div class="town-research">
-  <p>
-    <strong>AI oversight.</strong> I coordinate <a href="/ai-oversight-thesis/">Open Book Apertus</a>, an ETH Zurich and MIT collaboration on tracing
-    published evaluation results back to model checkpoints and experiment logs.
-  </p>
-  <p id="paper-announcement">Our white paper on automated auditing is coming out <time datetime="2026-12-17">this Thursday, 17 December</time>.</p>
-  <script>
-    if (Date.now() >= Date.parse('2026-12-18T00:00:00+01:00')) document.getElementById('paper-announcement').hidden = true;
-  </script>
-  <p>
-    <strong>LLM agents.</strong> In <a href="/pubs/belief-engine/">Belief Engine</a>, we model how agents respond to evidence in multi-turn
-    conversations. Our <a href="/pubs/belief-engine/">interactive demo</a> shows how individual arguments change an agent’s stance.
-  </p>
-  <p>
-    <strong>Collective intelligence.</strong> In <a href="/pubs/llm-voting/">LLM Voting</a>, we compare human voting behaviour with the choices of
-    agents representing those voters. I’m also an affiliated researcher at the <a href="https://www.cip.org/">Collective Intelligence Project</a>.
-  </p>
+  <section>
+    <canvas data-project="audit" aria-hidden="true"></canvas>
+    <div>
+      <p>
+        I coordinate <a href="/ai-oversight-thesis/">Open Book Apertus</a>, a collaboration between ETH Zurich and MIT. We’re working on ways for
+        independent auditors to trace a result in a model’s technical report back to the exact checkpoint and evaluation run that produced it.
+      </p>
+      <p id="paper-announcement">
+        Our white paper on automated auditing is coming out <time datetime="2026-12-17">this Thursday, 17 December</time>.
+      </p>
+      <script>
+        if (Date.now() >= Date.parse('2026-12-18T00:00:00+01:00')) document.getElementById('paper-announcement').hidden = true;
+      </script>
+    </div>
+  </section>
+  <section>
+    <canvas data-project="debate" aria-hidden="true"></canvas>
+    <p>
+      In <a href="/pubs/belief-engine/">Belief Engine</a>, we give language model agents a structured memory of the arguments they’ve heard. Our
+      <a href="/pubs/belief-engine/">interactive demo</a> lets you follow how an agent changes its mind over the course of a debate.
+    </p>
+  </section>
+  <section>
+    <canvas data-project="vote" aria-hidden="true"></canvas>
+    <p>
+      For <a href="/pubs/llm-voting/">LLM Voting</a>, we compared how people voted with the choices agents made on their behalf. I’m also an
+      affiliated researcher at the <a href="https://www.cip.org/">Collective Intelligence Project</a>.
+    </p>
+  </section>
 </div>
