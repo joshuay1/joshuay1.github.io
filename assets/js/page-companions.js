@@ -258,6 +258,12 @@
     }
     if (canvas.dataset.project) {
       const icon = canvas.dataset.project;
+      if (icon === "agent") {
+        g.save();
+        g.scale(2, 2);
+        stamp(bot.slice(0, 7), ["", "#74efc7", "#28877b", "#ffffe9", ink], 5, 7);
+        g.restore();
+      }
       if (icon === "audit") {
         documentAt(28, 27);
         lens(46, 39);
@@ -312,7 +318,60 @@
     }
   }
 
-  const projects = [...home.querySelectorAll("canvas[data-project]")];
+  // Keep the grouped list readable without JavaScript and on paper.
+  function setupPaperTabs() {
+    const group = document.querySelector(".paper-topics");
+    if (!group) return;
+    const panels = [...group.querySelectorAll("section")];
+    const list = document.createElement("div");
+    list.className = "paper-tabs";
+    list.setAttribute("role", "tablist");
+    list.setAttribute("aria-label", "Publication topics");
+    const tabs = panels.map((panel, index) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.id = panel.id + "-tab";
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", panel.id);
+      const icon = document.createElement("canvas");
+      icon.dataset.project = panel.dataset.icon;
+      icon.setAttribute("aria-hidden", "true");
+      tab.append(icon, panel.querySelector("h3").textContent);
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tab.id);
+      panel.tabIndex = 0;
+      tab.addEventListener("click", () => select(index));
+      tab.addEventListener("keydown", (event) => {
+        let next;
+        if (event.key === "ArrowRight") next = (index + 1) % panels.length;
+        else if (event.key === "ArrowLeft") next = (index + panels.length - 1) % panels.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = panels.length - 1;
+        else return;
+        event.preventDefault();
+        select(next);
+        tabs[next].focus();
+      });
+      list.append(tab);
+      return tab;
+    });
+    function select(index) {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].hidden = i !== index;
+      });
+      invalidate();
+    }
+    group.prepend(list);
+    select(
+      Math.max(
+        0,
+        panels.findIndex((panel) => "#" + panel.id === location.hash)
+      )
+    );
+  }
+
   const costumes = [["#74efc7", "#28877b"], null, ["#c8a4ff", "#7654ae"], ["#91caff", "#4168a5"], null, null];
   const rand = (a, b) => a + Math.random() * (b - a);
   const crew = [];
@@ -373,7 +432,8 @@
     while (walker.nextNode()) {
       const node = walker.currentNode;
       // Chrome can return line boxes for the contents of a closed disclosure.
-      if (!node.textContent.trim() || node.parentElement.closest("script, style, .home-atlas, .audit-window, details:not([open])")) continue;
+      if (!node.textContent.trim() || node.parentElement.closest("script, style, .home-atlas, .audit-window, [hidden], details:not([open])"))
+        continue;
       range.selectNodeContents(node);
       for (const rect of range.getClientRects()) exclude(rect);
     }
@@ -595,6 +655,8 @@
     }
     if (!reduced.matches && visible.length) timer = setTimeout(requestDraw, 40);
   }
+  setupPaperTabs();
+  const projects = [...home.querySelectorAll("canvas[data-project]")];
   function updateIcons() {
     projects.forEach((c) => paint(c));
     requestDraw();

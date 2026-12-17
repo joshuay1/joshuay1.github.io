@@ -1,70 +1,83 @@
-<ol class="research-papers">
-  <li>
-    <small>NeurIPS 2026</small>
-    <h3><a href="/pubs/belief-engine/">Belief Engine: Making Agent Stance Auditable in LLM Deliberation</a></h3>
-    <p class="byline">Joshua C. Yang, Maurice Flechtner, Damian Dailisan, and Michiel A. Bakker</p>
-    <p>Each agent’s structured memory lets us trace which arguments changed its stance.</p>
-    <div class="research-links">
-      <a href="/pubs/belief-engine/belief-engine.pdf">Paper</a><a href="/pubs/belief-engine/">Demo</a
-      ><a href="https://github.com/joshuay1/belief-engine">Code</a>
-    </div>
-  </li>
-  <li>
-    <small>AIES 2024</small>
-    <h3><a href="/pubs/llm-voting/">LLM Voting: Human Choices and AI Collective Decision Making</a></h3>
-    <p class="byline">Joshua C. Yang, Marcin Korecki, Damian Dailisan, Carina I Hausladen, and Dirk Helbing</p>
-    <p>Reversing the order of projects on the ballot changed the agents’ collective ranking.</p>
-    <div class="research-links"><a href="https://arxiv.org/abs/2402.01766">Paper</a></div>
-  </li>
-  <li>
-    <small>Preprint · 2026</small>
-    <h3>
-      <a href="/pubs/participatory-sensemaking/"
-        >From Voices to Shared Understanding: AI-Supported Dynamic Participatory Sensemaking in Citizen Deliberations</a
-      >
-    </h3>
-    <p class="byline">Joshua C. Yang, Maud Reveilhac, Aurelia Tamò-Larrieux, Dirk Helbing, and Kenneth Holstein</p>
-    <p>We studied how participants edited live AI summaries in four deliberation workshops.</p>
-    <div class="research-links">
-      <a href="/pubs/participatory-sensemaking/participatory-sensemaking.pdf">Paper</a><a href="https://github.com/Carbon-copy-PS/murmi">Code</a>
-    </div>
-  </li>
-</ol>
-<details class="town-archive">
-  <summary>More on voting and collective decisions</summary>
-  <ol class="research-papers">
-    <li>
-      <small>CHI Extended Abstracts 2026</small>
-      <h3><a href="/pubs/komitee-equal-shares/">Komitee Equal Shares: A Hybrid Algorithm for Priceable Participatory Funding</a></h3>
-      <p class="byline">Joshua C. Yang, Noemi Scheurer, and Dirk Helbing</p>
-      <p>
-        We extended the Method of Equal Shares to combine individual votes with group evaluations and show each participant how their budget was
-        spent.
-      </p>
-      <div class="research-links"><a href="https://doi.org/10.1145/3772363.3798958">Paper</a></div>
-    </li>
-    <li>
-      <small>FAccT 2025</small>
-      <h3>
-        <a href="/pubs/bridging-voting-deliberation/"
-          >Bridging Voting and Deliberation with Algorithms: Field Insights from vTaiwan and Kultur Komitee</a
-        >
-      </h3>
-      <p class="byline">Joshua C. Yang, and Fynn Bachmann</p>
-      <p>Field studies in Taiwan and Switzerland examine how algorithms can connect group discussion to voting.</p>
-      <div class="research-links"><a href="https://arxiv.org/abs/2502.05017">Paper</a></div>
-    </li>
-    <li>
-      <small>Digital Government: Research and Practice · 2024</small>
-      <h3>
-        <a href="/pubs/designing-digital-voting-systems/"
-          >Designing Digital Voting Systems for Citizens: Achieving Fairness and Legitimacy in Participatory Budgeting</a
-        >
-      </h3>
-      <p class="byline">Joshua C. Yang, Carina I Hausladen, Dominik Peters, Evangelos Pournaras, Regula Hänggli Fricker, and Dirk Helbing</p>
-      <p>We compare how ballot design and aggregation rules affect perceptions of fairness in participatory budgeting.</p>
-      <div class="research-links"><a href="https://doi.org/10.1145/3665332">Paper</a></div>
-    </li>
-  </ol>
-</details>
+<div class="paper-topics">
+  <section id="agent-behaviour" data-icon="agent">
+    <h3>AI agent behaviour</h3>
+    <ol class="research-papers">
+      <li>
+        <small>NeurIPS 2026</small>
+        <h4><a href="/pubs/belief-engine/">Belief Engine: Making Agent Stance Auditable in LLM Deliberation</a></h4>
+        <p class="byline">Joshua C. Yang, Maurice Flechtner, Damian Dailisan, and Michiel A. Bakker</p>
+        <p>
+          We simulate how people gradually change their minds in a debate. LLM agents keep a structured memory of arguments and use a
+          Bayesian-inspired rule to weigh new evidence against prior beliefs.
+        </p>
+        <div class="research-links">
+          <a href="/pubs/belief-engine/belief-engine.pdf">Paper</a><a href="/pubs/belief-engine/">Demo</a
+          ><a href="https://github.com/joshuay1/belief-engine">Code</a>
+        </div>
+      </li>
+      <li>
+        <small>AIES 2024</small>
+        <h4><a href="/pubs/llm-voting/">LLM Voting: Human Choices and AI Collective Decision Making</a></h4>
+        <p class="byline">Joshua C. Yang, Marcin Korecki, Damian Dailisan, Carina I Hausladen, and Dirk Helbing</p>
+        <p>
+          We asked LLM agents and 180 people to approve, rank or assign points to 24 community projects. Ballot design influenced agents more than
+          people. Even reversing the project order changed the agents’ collective ranking.
+        </p>
+        <div class="research-links"><a href="https://arxiv.org/abs/2402.01766">Paper</a></div>
+      </li>
+    </ol>
+  </section>
+  <section id="public-deliberation" data-icon="debate">
+    <h3>Public deliberation</h3>
+    <ol class="research-papers">
+      <li>
+        <small>Preprint · 2026</small>
+        <h4>
+          <a href="/pubs/participatory-sensemaking/"
+            >From Voices to Shared Understanding: AI-Supported Dynamic Participatory Sensemaking in Citizen Deliberations</a
+          >
+        </h4>
+        <p class="byline">Joshua C. Yang, Maud Reveilhac, Aurelia Tamò-Larrieux, Dirk Helbing, and Kenneth Holstein</p>
+        <p>In four workshops, we studied how people used Murmi to edit and vote on AI summaries of their discussions in real time.</p>
+        <div class="research-links">
+          <a href="/pubs/participatory-sensemaking/participatory-sensemaking.pdf">Paper</a><a href="https://github.com/Carbon-copy-PS/murmi">Code</a>
+        </div>
+      </li>
+      <li>
+        <small>FAccT 2025</small>
+        <h4>
+          <a href="/pubs/bridging-voting-deliberation/"
+            >Bridging Voting and Deliberation with Algorithms: Field Insights from vTaiwan and Kultur Komitee</a
+          >
+        </h4>
+        <p class="byline">Joshua C. Yang and Fynn Bachmann</p>
+        <p>We explored how votes can help form discussion groups and how mapping disagreements can guide public debate in Taiwan and Switzerland.</p>
+        <div class="research-links"><a href="https://arxiv.org/abs/2502.05017">Paper</a></div>
+      </li>
+    </ol>
+  </section>
+  <section id="voting-systems" data-icon="vote">
+    <h3>Voting systems</h3>
+    <ol class="research-papers">
+      <li>
+        <small>CHI Extended Abstracts 2026</small>
+        <h4><a href="/pubs/komitee-equal-shares/">Komitee Equal Shares: A Hybrid Algorithm for Priceable Participatory Funding</a></h4>
+        <p class="byline">Joshua C. Yang, Noemi Scheurer, and Dirk Helbing</p>
+        <p>Our funding rule combines individual votes with group assessments and shows how each voter’s share of the budget was spent.</p>
+        <div class="research-links"><a href="https://doi.org/10.1145/3772363.3798958">Paper</a></div>
+      </li>
+      <li>
+        <small>Digital Government: Research and Practice · 2024</small>
+        <h4>
+          <a href="/pubs/designing-digital-voting-systems/"
+            >Designing Digital Voting Systems for Citizens: Achieving Fairness and Legitimacy in Participatory Budgeting</a
+          >
+        </h4>
+        <p class="byline">Joshua C. Yang, Carina I Hausladen, Dominik Peters, Evangelos Pournaras, Regula Hänggli Fricker, and Dirk Helbing</p>
+        <p>We compare how ballot design and aggregation rules affect perceptions of fairness in participatory budgeting.</p>
+        <div class="research-links"><a href="https://doi.org/10.1145/3665332">Paper</a></div>
+      </li>
+    </ol>
+  </section>
+</div>
 <p class="town-more"><a href="/pubs/">All publications and citations →</a></p>

@@ -96,7 +96,7 @@
 .town-home .research-papers li {
   margin: 0 0 1.65rem;
 }
-.town-home .research-papers h3 {
+.town-home .research-papers h4 {
   font: inherit;
   line-height: 1.38;
   margin: 0.18rem 0 0.25rem;
@@ -108,16 +108,69 @@
   font-size: 0.87rem;
   color: var(--global-text-color-light);
 }
-.town-archive {
-  margin-bottom: 1rem;
+.paper-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1.35rem;
 }
-.town-archive summary {
+.paper-tabs button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.5rem 0.25rem 0.75rem;
+  border: 0;
+  border-bottom: 2px solid var(--global-divider-color);
+  background: none;
+  color: var(--global-text-color-light);
+  font:
+    600 1rem/1.25 "Commissioner",
+    system-ui,
+    sans-serif;
+  text-wrap: balance;
   cursor: pointer;
-  font-weight: 600;
+}
+.paper-tabs canvas {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  image-rendering: pixelated;
+}
+.paper-tabs button:hover {
   color: var(--global-hover-color);
 }
-.town-archive[open] summary {
-  margin-bottom: 1rem;
+.paper-tabs button[aria-selected="true"] {
+  color: var(--global-link-color);
+  border-color: currentColor;
+}
+.paper-topics :focus-visible {
+  outline: 2px solid var(--global-link-color);
+  outline-offset: 2px;
+}
+.paper-topics section {
+  scroll-margin-top: 9rem;
+}
+.paper-topics h3 {
+  font:
+    600 1.1rem/1.3 "Commissioner",
+    system-ui,
+    sans-serif;
+  margin-bottom: 1.1rem;
+}
+@media screen {
+  .paper-topics [role="tabpanel"] > h3 {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .paper-tabs button {
+    flex-direction: column;
+    gap: 0.35rem;
+    justify-content: flex-start;
+    font-size: clamp(0.82rem, 3.8vw, 0.95rem);
+    overflow-wrap: anywhere;
+  }
 }
 .town-more {
   font-size: 0.93rem;
@@ -168,11 +221,8 @@
   .town-home .research-papers .byline {
     display: none;
   }
-  .town-home .research-papers h3 {
+  .town-home .research-papers h4 {
     margin-bottom: 0.45rem;
-  }
-  .town-home .town-archive summary {
-    font-size: 0.93rem;
   }
   .town-home .town-research p,
   .town-home article > p {
@@ -180,6 +230,12 @@
   }
 }
 @media print {
+  .paper-tabs {
+    display: none;
+  }
+  .paper-topics [role="tabpanel"][hidden] {
+    display: block !important;
+  }
   .town-home .town-scene,
   .town-setting,
   .roaming-agent {
