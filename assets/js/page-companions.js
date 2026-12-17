@@ -373,11 +373,13 @@
     while (walker.nextNode()) {
       const node = walker.currentNode;
       // Chrome can return line boxes for the contents of a closed disclosure.
-      if (!node.textContent.trim() || node.parentElement.closest("script, style, .home-atlas, details:not([open])")) continue;
+      if (!node.textContent.trim() || node.parentElement.closest("script, style, .home-atlas, .audit-window, details:not([open])")) continue;
       range.selectNodeContents(node);
       for (const rect of range.getClientRects()) exclude(rect);
     }
-    home.querySelectorAll("img, button, summary, canvas[data-project], .home-atlas").forEach((el) => exclude(el.getBoundingClientRect()));
+    home
+      .querySelectorAll("img, button, summary, canvas[data-project], .home-atlas, .audit-window")
+      .forEach((el) => exclude(el.getBoundingClientRect()));
     settings.forEach((setting, index) => {
       const gap = scenes[index].getBoundingClientRect();
       const y = gap.top - bounds.top + gap.height / 2;

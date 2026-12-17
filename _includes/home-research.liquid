@@ -1,18 +1,28 @@
 <h2>current research in AI safety</h2>
+<section class="audit-window" aria-labelledby="audit-title">
+  <div class="audit-toolbar" aria-hidden="true">automatedauditing.ai</div>
+  <div class="audit-screen">
+    <h3 id="audit-title">Automated Auditing</h3>
+    <img src="{{ '/assets/img/audit-agent.svg' | relative_url }}" width="216" height="168" alt="">
+    <p>
+      An AI agent could trace a safety claim back to the code, training logs and test results behind it. Independent auditors could review the
+      evidence while sensitive records stay inside the company.
+    </p>
+    <a class="audit-link" href="https://automatedauditing.ai/" aria-labelledby="audit-title audit-action">
+      <span id="audit-action">Read the white paper</span>
+      <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
+        <path fill="currentColor" d="M4 0h10v10h-2V4h-2v2H8v2H6v2H4v2H2v2H0v-4h2V8h2V6h2V4h2V2H4z" />
+      </svg>
+    </a>
+  </div>
+</section>
 <div class="town-research">
   <section>
     <canvas data-project="audit" aria-hidden="true"></canvas>
-    <div>
-      <p>
-        AI agents helping to build new models generate more records than people can review by hand. My work on
-        <strong>automated auditing</strong> explores how independent auditors could direct agents to examine sensitive records inside a company and
-        bring back evidence they can check and challenge.
-      </p>
-      <p style="margin-top: 1rem">
-        I coordinate <a href="/ai-oversight-thesis/">Open Book Apertus</a>, a collaboration between ETH Zurich and MIT. We’re working on ways for
-        auditors to trace a result in a model’s technical report back to the exact checkpoint and evaluation run that produced it.
-      </p>
-    </div>
+    <p>
+      I coordinate <a href="/ai-oversight-thesis/">Open Book Apertus</a>, a collaboration between ETH Zurich and MIT. We’re working on ways for
+      auditors to trace a result in a model’s technical report back to the exact checkpoint and evaluation run that produced it.
+    </p>
   </section>
 </div>
 <h2>understanding AI agent behaviour</h2>
