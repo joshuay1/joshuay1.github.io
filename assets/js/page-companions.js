@@ -268,23 +268,27 @@
         x = side < 0 ? left * 0.55 : bounds.right + left * 0.45;
         y = startY - (gap.top - above) * 0.4;
       }
-      // Follow changes in the flow of the document when a section expands.
+      // Follow the document flow when a section expands.
+      const origin = canWalk(x, y) ? { x, y } : { x: startX, y: startY };
       if (a.origin) {
-        a.x += x - a.origin.x;
-        a.y += y - a.origin.y;
+        a.x += origin.x - a.origin.x;
+        a.y += origin.y - a.origin.y;
       }
-      a.origin = { x, y };
-      if (!a.x || !canWalk(a.x, a.y)) {
-        if (canWalk(x, y)) Object.assign(a, { x, y });
-        else Object.assign(a, { x: startX, y: startY });
-      }
-      a.canvas.hidden = !canWalk(a.x, a.y);
+      a.origin = origin;
+      if (!canWalk(a.x, a.y)) Object.assign(a, origin);
       a.goal = null;
       a.talk = 0;
       if (meeting && !a.step) {
         a.goal = { x: left, y: startY };
         a.speed = rand(15, 22);
       }
+    }
+    // Reflow can squeeze two walkers into the same spot. Their starting
+    // positions are spaced out even when the margins disappear.
+    const crowded = crew.some((a) => crew.some((b) => a !== b && distance(a, b) < 48));
+    for (const a of crew) {
+      if (crowded) Object.assign(a, a.origin);
+      a.canvas.hidden = !canWalk(a.x, a.y);
     }
     dirty = false;
   }
