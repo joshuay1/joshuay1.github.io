@@ -50,15 +50,22 @@
   margin-top: 1.75rem;
   pointer-events: none;
 }
+.town-setting,
 .roaming-agent {
   position: absolute;
   top: 0;
   left: 0;
-  width: 36px;
-  height: 52px;
   pointer-events: none;
   image-rendering: pixelated;
-  opacity: 0.52;
+  opacity: 0.48;
+}
+.roaming-agent {
+  width: 36px;
+  height: 52px;
+}
+.town-setting {
+  width: 64px;
+  height: 40px;
 }
 .town-home .town-scene + h2 {
   border: 0;
@@ -179,6 +186,7 @@
 }
 @media print {
   .town-home .town-scene,
+  .town-setting,
   .roaming-agent {
     display: none;
   }

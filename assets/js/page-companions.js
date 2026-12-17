@@ -29,84 +29,95 @@
     "..11111..",
     "..22222..",
   ];
-  // Two CSS pixels per cell, on the same grid as the people and robots.
-  const plants = {
-    pine: [
-      "........1........",
-      ".......112.......",
-      ".......122.......",
-      "......11223......",
-      ".....1122233.....",
-      "......32223......",
-      ".....1122223.....",
-      "....112222333....",
-      "...12222333333...",
-      ".....1322333.....",
-      "....112222333....",
-      "...11222232333...",
-      "..1222232333344..",
-      ".222333333344444.",
-      ".....4446544.....",
-      "........65....1..",
-      "...2.1..65...21..",
-      "....2345554433...",
-    ],
-    tree: [
-      "......11111......",
-      "....111112222....",
-      "...11121122223...",
-      "...11222223223...",
-      ".11112272222233..",
-      ".112222222112233.",
-      "1122722211122233.",
-      "12222222222722334",
-      "22223222222223334",
-      ".323333233333344.",
-      "..3444563335444..",
-      ".....4.56554.....",
-      ".......665.......",
-      ".......65.....2..",
-      "....1..65...121..",
-      "..232455554433...",
-    ],
-    bush: [
-      ".......11........",
-      "......11123......",
-      "...112212223.....",
-      "..112272222311...",
-      ".12222232111223..",
-      ".227223322272233.",
-      "13223333322233321",
-      ".344444433344443.",
-    ],
-  };
-  const catWalk = [
-    ".........1....1.",
-    ".1.......11..11.",
-    "11.......112211.",
-    "1.......11111111",
-    "11......11411411",
-    ".211211213355331",
-    "..1112111113332.",
-    "..112211211133..",
-    "..111111111132..",
-    "..21222222233...",
+  // One small, still scene in each break. Each cell is two CSS pixels.
+  const backgrounds = [
+    {
+      // Cat on a park bench
+      position: 0.21,
+      colors: ["", "#ffae62", "#e17a40", "#fff0c6", "#382938", "#dab17c", "#a86b4c", "#557583", "#71bc97", "#34705c"],
+      pixels: [
+        "....................1....1......",
+        "....................11..11......",
+        "....................112211......",
+        "...5555555555555555111111115....",
+        "...6666666666666666144114416....",
+        "....7..........111213344331.....",
+        "...5555555555112111133333115....",
+        "...6666666661122111113331166....",
+        "....7.....1.1111121111221.7.....",
+        "..555555551122222233223355555...",
+        "..666666666666666666666666666...",
+        "....77.7...............7.77.....",
+        "....777.................777..8..",
+        "..8.77...................77.88..",
+        ".89877...................778998.",
+        ".999777.................777999..",
+      ],
+    },
+    {
+      // Reading lamp and books
+      position: 0.86,
+      colors: ["", "#8bbecb", "#52798c", "#f4ba64", "#df8144", "#ffedb0", "#7fbbff", "#cf766c", "#91d4b5", "#ffefd4"],
+      pixels: [
+        ".......111111...................",
+        "......11222221..................",
+        ".....112....22333...............",
+        "....112......33333..............",
+        "...112......3333344.............",
+        "..112......333333444............",
+        "..12......44444444444...........",
+        "..12..........555...............",
+        "..112...........................",
+        "...112........888888888888......",
+        "....112.......89999999999.......",
+        ".....112......888888888888......",
+        "......12........777777777777....",
+        "......12.........99999999997....",
+        "......12........777777777777....",
+        "....111111...66666666666666.....",
+        "...11111111..6999999999999......",
+        "..2222222222.66666666666666.....",
+      ],
+    },
+    {
+      // Alpine lake
+      position: 0.29,
+      colors: ["", "#e1f3ff", "#a8cbe1", "#729dbe", "#496c91", "#395e6a", "#77ccdc", "#367492", "#fff2cf", "#e89353"],
+      pixels: [
+        "..........1.....................",
+        ".........112....................",
+        "........11122...................",
+        ".......1112122..1...............",
+        "......113323322112..............",
+        ".....13333343311122....9........",
+        "....333333443333442....99.......",
+        "...333334444334444....898.......",
+        "..433344443344455....88988......",
+        ".55544445555555.....8889888.....",
+        "....555555555......888898888....",
+        "77777766677777777.88888988888...",
+        "..666777777776677......9........",
+        ".....777666777...99999999999999.",
+        ".............777..444444444444..",
+        "......666........77777777777777.",
+        "..............66....7777777.....",
+      ],
+    },
   ];
-  const catSit = [
-    "........1....1..",
-    "........11..11..",
-    "........112211..",
-    ".......11111111.",
-    ".......11411411.",
-    ".......13355331.",
-    "........113332..",
-    "......12111333..",
-    ".....112111333..",
-    ".....121111133..",
-    ".....111211133..",
-    ".1111222221233..",
-    "..222222233233..",
-  ];
+  function paintBackground(canvas, scene) {
+    canvas.width = 32;
+    canvas.height = 20;
+    const g = canvas.getContext("2d");
+    if (!g) return;
+    scene.pixels.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] === ".") continue;
+        g.fillStyle = scene.colors[row[x]];
+        g.fillRect(x, y + canvas.height - scene.pixels.length, 1, 1);
+      }
+    });
+  }
+
   const signals = {
     arrow: ["....1..", ".....1.", "1111111", ".....1.", "....1.."],
     yes: ["......1", ".....11", "1...11.", "11.11..", ".111..."],
@@ -276,28 +287,6 @@
         }
       });
     }
-    if (person.plant) {
-      const rows = plants[person.plant];
-      const leaves = person.plant === "pine" ? ["#97ddbc", "#51b79b", "#32846f", "#20554e"] : ["#bde48c", "#77c98d", "#409777", "#2b6356"];
-      pixelShadow(27, floor + 1, 23);
-      stamp(rows, ["", ...leaves, "#945540", "#e5aa69", person.berry], 2, floor - rows.length * 3);
-      return;
-    }
-    if (person.cat) {
-      pixelShadow(27, floor + 1, 21);
-      const stride = Math.floor(person.step) % 4;
-      const rows = person.walking ? catWalk.slice() : catSit.slice();
-      if (person.walking) {
-        rows.push(stride % 2 ? "..11.2....2.33.." : "...11.2..2.33...");
-        rows.push(stride % 2 ? "..33.2....2.33.." : "....332..233....");
-        if (stride < 2) rows[0] = ".1.......1....1.";
-      } else if (person.tail % 4 < 0.7) {
-        rows[10] = ".1...111211133..";
-        rows[11] = ".2111222221233..";
-      }
-      stamp(rows, ["", "#ffb566", "#c26a3a", "#ffead1", ink, "#92442f"], 3, floor - rows.length * 3, person.facing);
-      return;
-    }
     const palette = costumes[person.id];
     actor(27, person.facing, palette, person.walking, !!person.signal, person);
     if (person.signal) {
@@ -322,47 +311,30 @@
   }
 
   const projects = [...home.querySelectorAll("canvas[data-project]")];
-  const costumes = [
-    ["#74efc7", "#28877b"],
-    null,
-    ["#c8a4ff", "#7654ae"],
-    ["#91caff", "#4168a5"],
-    null,
-    null,
-    ["#ffce72", "#be743f"],
-    ["#ff9d91", "#c45161"],
-    ["#70e0df", "#3387af"],
-  ];
+  const costumes = [["#74efc7", "#28877b"], null, ["#c8a4ff", "#7654ae"], ["#91caff", "#4168a5"], null, null];
   const rand = (a, b) => a + Math.random() * (b - a);
-  const canvases = [...home.querySelectorAll("canvas[data-town]")];
-  function sprite() {
-    const canvas = canvases.shift() || document.createElement("canvas");
-    canvas.className = "roaming-agent";
-    canvas.setAttribute("aria-hidden", "true");
-    home.appendChild(canvas);
-    return canvas;
-  }
   const crew = [];
-  const gardens = scenes.map((_, index) => {
-    const group = [];
-    const ids = [index * 2, index * 2 + 1, 6 + index];
-    if (!index) ids.push(-1);
-    for (const id of ids) {
-      const a = { id, canvas: sprite(), cat: id === -1, step: 0, tail: 0, pause: rand(0.2, 1.4), cooldown: 0, facing: id % 2 ? -1 : 1 };
-      crew.push(a);
-      group.push(a);
-    }
-    const mirrored = Math.random() < 0.5;
-    const foliage = [index === 1 ? "pine" : "tree", "bush", "pine", "bush"].map((plant) => ({
-      plant,
-      canvas: sprite(),
-      berry: Math.random() < 0.5 ? "#ffb469" : "#ff98a7",
-    }));
-    return { group, foliage, mirrored };
+  const settings = scenes.map((el, index) => {
+    const canvas = el.querySelector("canvas[data-town]");
+    const scene = backgrounds[index];
+    canvas.className = "town-setting";
+    canvas.setAttribute("aria-hidden", "true");
+    paintBackground(canvas, scene);
+    home.appendChild(canvas);
+    const pair = [-1, 1].map((side) => {
+      const sprite = document.createElement("canvas");
+      sprite.className = "roaming-agent";
+      sprite.setAttribute("aria-hidden", "true");
+      home.appendChild(sprite);
+      const agent = { id: crew.length, canvas: sprite, side, step: 0, pause: rand(1.2, 3.2), cooldown: 0, facing: -side };
+      crew.push(agent);
+      return agent;
+    });
+    return { canvas, pair };
   });
 
-  function place(a) {
-    a.canvas.style.transform = "translate(" + Math.round(a.x - left - 18) + "px," + Math.round(a.y - 33) + "px)";
+  function place(a, offsetX, offsetY) {
+    a.canvas.style.transform = "translate(" + Math.round(a.x - left - offsetX) + "px," + Math.round(a.y - offsetY) + "px)";
   }
 
   // Keep a page-relative map of free space. Scrolling moves the sprites with
@@ -404,78 +376,50 @@
       for (const rect of range.getClientRects()) exclude(rect);
     }
     home.querySelectorAll("img, button, summary, canvas[data-project], .home-atlas").forEach((el) => exclude(el.getBoundingClientRect()));
-    const gaps = scenes.map((el) => el.getBoundingClientRect());
-    gardens.forEach(({ group, foliage, mirrored }, index) => {
-      const gap = gaps[index];
+    settings.forEach((setting, index) => {
+      const gap = scenes[index].getBoundingClientRect();
       const y = gap.top - bounds.top + gap.height / 2;
-      const above = index ? gaps[index - 1].bottom : bounds.top;
-      const span = gap.top - above;
-      const sign = mirrored ? -1 : 1;
-      const edge = mirrored ? gap.right : gap.left;
-      const inset = Math.min(48, gap.width * 0.065);
-      const outside = left > 110;
-      const sideX = mirrored ? bounds.right + left * 0.47 : left * 0.53;
-      // Keep an exit to the margins by offsetting one plant from the crossing.
-      function plantAt(plant, x, cy, show) {
-        plant.canvas.hidden = !show || !canWalk(x, cy);
-        if (plant.canvas.hidden) return;
-        plant.x = x;
-        plant.y = cy;
-        place(plant);
-        paint(plant.canvas, plant);
-        const top = cy + bounds.top;
-        exclude({ left: x - 16, right: x + 16, top: top - (plant.plant === "bush" ? 1 : 20), bottom: top + 17, width: 32, height: 37 }, 15, 19);
+      const position = backgrounds[index].position;
+      const direction = position > 0.5 ? -1 : 1;
+      const edge = direction === 1 ? gap.left : gap.right;
+      // Vary the composition and leave a clear exit into the margins.
+      const inset = Math.max(38, gap.width * Math.min(position, 1 - position));
+      setting.x = edge + direction * inset;
+      setting.y = y;
+      setting.canvas.hidden = !canWalk(setting.x, y);
+      if (!setting.canvas.hidden) {
+        place(setting, 32, 20);
+        const top = y + bounds.top - 20;
+        exclude({ left: setting.x - 32, right: setting.x + 32, top, bottom: top + 40, width: 64, height: 40 }, 18, 20);
       }
-      plantAt(foliage[0], edge + sign * inset, y + 2, true);
-      const farEdge = edge + sign * gap.width;
-      plantAt(foliage[1], farEdge + sign * (outside ? left * 0.28 : -inset), y + (outside ? 44 : 6), gap.width >= 300);
-      plantAt(foliage[2], sideX, y - span * 0.68, outside);
-      plantAt(foliage[3], sideX - sign * 40, y - span * 0.68 + 9, left > 170);
-      const center = edge + sign * gap.width * (index === 0 || !outside ? 0.43 : 0.5);
-      const separation = Math.min(80, 0.17 * gap.width);
-      group.forEach((a, i) => {
-        const side = i ? 1 : -1;
-        const margin = i === 2 && outside;
-        const extra = i > 1;
-        const visible = i < 2 || a.cat || margin || (index > 0 && gap.width >= 310);
-        let x = center + sign * side * separation;
-        let cy = y + side * 5;
-        if (extra) {
-          x = margin ? sideX : edge + sign * gap.width * 0.79;
-          cy = margin ? y - span * 0.4 : y + 3;
-        }
-        const origin = { x, y: cy };
+      const center = edge + direction * (inset + (gap.width - inset) * 0.52);
+      const separation = Math.min(74, gap.width * 0.16);
+      for (const a of setting.pair) {
+        const origin = { x: center + a.side * separation, y: y + a.side * 4 };
         if (a.origin && !a.canvas.hidden) {
-          a.x += x - a.origin.x;
-          a.y += cy - a.origin.y;
+          a.x += origin.x - a.origin.x;
+          a.y += origin.y - a.origin.y;
         } else Object.assign(a, origin);
         a.origin = origin;
-        a.enabled = visible;
         const approaching = !a.step || (a.goal && a.goal.meeting);
         a.goal = a.plan = null;
+        a.greeting = 0;
         a.walking = false;
-        // Start the local pair approaching each other. Subsequent meetings
-        // depend on where everyone actually walks.
-        if (!extra && approaching && !reduced.matches) {
-          a.facing = -sign * side;
+        if (approaching && !reduced.matches) {
+          a.facing = -a.side;
           a.goal = { x: center, y, meeting: true };
-          a.speed = rand(15, 21);
+          a.speed = rand(12, 16);
         }
-      });
+      }
     });
-    // A walker may have crossed into another garden. Check all the plants
-    // before restoring its position after reflow.
+    // A reflow can move an object or another walker into a previously free spot.
     for (const a of crew) {
       if (!canWalk(a.x, a.y)) Object.assign(a, a.origin);
-      a.enabled = a.enabled && canWalk(a.origin.x, a.origin.y);
     }
-    const active = crew.filter((a) => a.enabled);
-    const crowded = active.some((a) => active.some((b) => a !== b && distance(a, b) < 46));
-    const placed = [];
+    const crowded = crew.some((a) => crew.some((b) => a !== b && distance(a, b) < 46));
     for (const a of crew) {
       if (crowded) Object.assign(a, a.origin);
-      a.canvas.hidden = !a.enabled || placed.some((b) => distance(a, b) < 46);
-      if (!a.canvas.hidden) placed.push(a);
+      a.canvas.hidden = !canWalk(a.x, a.y);
     }
     dirty = false;
   }
@@ -497,16 +441,13 @@
   function meet(a, b) {
     if (a.cooldown > 0 || b.cooldown > 0 || b.plan || Math.abs(a.x - b.x) < 32) return false;
     if (!isFree(a.x, a.y - 16) || !isFree(b.x, b.y - 16)) return false;
-    if (a.cat) return !b.cat && meet(b, a);
-    const plan = { a, b, time: 0, dx: 0, dy: 0, length: 0, wait: b.cat ? 1.9 : 3.2 };
-    if (!b.cat) {
-      for (const dx of [-1, 1]) {
-        for (const slope of [0, -0.25, 0.25]) {
-          const limit = rand(72, 148);
-          let d = 0;
-          while (d < limit && roomFor(a, b, dx * (d + 3), slope * (d + 3))) d += 3;
-          if (d >= 24 && d > plan.length) Object.assign(plan, { dx, dy: slope, length: d });
-        }
+    const plan = { a, b, time: 0, dx: 0, dy: 0, length: 0, wait: 3.2 };
+    for (const dx of [-1, 1]) {
+      for (const slope of [0, -0.25, 0.25]) {
+        const limit = rand(72, 148);
+        let d = 0;
+        while (d < limit && roomFor(a, b, dx * (d + 3), slope * (d + 3))) d += 3;
+        if (d >= 24 && d > plan.length) Object.assign(plan, { dx, dy: slope, length: d });
       }
     }
     a.facing = a.x < b.x ? 1 : -1;
@@ -520,13 +461,13 @@
     const { a, b, dx, dy, wait } = plan;
     plan.time += dt;
     if (plan.time < wait) return;
-    const step = Math.min(plan.length, 18 * dt);
+    const step = Math.min(plan.length, 14 * dt);
     if (step > 0 && roomFor(a, b, dx * step, dy * step)) {
       for (const p of [a, b]) {
         p.x += dx * step;
         p.y += dy * step;
         p.facing = dx;
-        p.step += dt * 5;
+        p.step += dt * 4;
         p.walking = true;
       }
       plan.length -= step;
@@ -534,8 +475,8 @@
     }
     for (const p of [a, b]) {
       p.plan = null;
-      p.cooldown = rand(10, 18);
-      p.pause = rand(0.7, 2.2);
+      p.cooldown = rand(25, 42);
+      p.pause = rand(3, 7);
       p.walking = false;
     }
     a.facing = a.x < b.x ? -1 : 1;
@@ -543,8 +484,8 @@
   }
   function signalFor(a) {
     const plan = a.plan;
-    if (!plan || a.cat || plan.time >= plan.wait) return null;
-    if (plan.b.cat) return "heart";
+    if (!plan) return a.greeting > 0 ? "heart" : null;
+    if (plan.time >= plan.wait) return null;
     if (plan.time < 1.6) return a === plan.a ? (plan.dx ? "arrow" : "chat") : null;
     return a === plan.b ? "yes" : null;
   }
@@ -553,12 +494,12 @@
   // A slight preference for continuing forward keeps turns unhurried.
   function chooseWalk(a) {
     // Occasionally seek out an available neighbour instead of passing by.
-    if (a.cooldown <= 0 && Math.random() < 0.45) {
+    if (a.cooldown <= 0 && Math.random() < 0.3) {
       const near = crew.find((b) => b !== a && !b.canvas.hidden && !b.plan && b.cooldown <= 0 && distance(a, b) < 190 && Math.abs(a.x - b.x) > 52);
       if (near) {
         a.goal = { x: near.x, y: near.y };
         a.facing = Math.sign(near.x - a.x);
-        a.speed = rand(16, 22);
+        a.speed = rand(12, 17);
         return;
       }
     }
@@ -568,7 +509,7 @@
       const angle = heading + (i * Math.PI) / 12;
       const dx = Math.cos(angle),
         dy = Math.sin(angle);
-      const limit = rand(80, 245);
+      const limit = rand(65, 180);
       let d = 0;
       while (d < limit && canWalk(a.x + dx * (d + 3), a.y + dy * (d + 3))) d += 3;
       if (d < 30) continue;
@@ -580,7 +521,7 @@
         a.goal = goal;
       }
     }
-    a.speed = a.cat ? rand(22, 31) : rand(15, 24);
+    a.speed = rand(12, 17);
     if (!a.goal) a.pause = rand(1, 3);
     else if (Math.abs(a.goal.x - a.x) > 5) a.facing = Math.sign(a.goal.x - a.x);
   }
@@ -606,12 +547,19 @@
     if (canWalk(next.x, next.y)) {
       a.x = next.x;
       a.y = next.y;
-      a.step += dt * (a.cat ? 7 : 5);
+      a.step += dt * 4;
       a.walking = true;
       if (step < 1) return;
     }
     a.goal = null;
-    a.pause = a.cat ? rand(2, 5) : rand(0.7, 3.4);
+    a.pause = rand(3, 7);
+    // Occasionally acknowledge the resting cat without adding another walker.
+    const bench = settings[0];
+    if (a.cooldown <= 0 && !bench.canvas.hidden && distance(a, bench) < 75 && isFree(a.x, a.y - 16)) {
+      a.facing = bench.x > a.x ? 1 : -1;
+      a.greeting = 1.6;
+      a.cooldown = 40;
+    }
   }
 
   let previous = 0,
@@ -629,7 +577,7 @@
     if (!reduced.matches) {
       const plans = new Set();
       for (const a of visible) {
-        if (a.cat) a.tail += dt;
+        if (a.greeting > 0) a.greeting -= dt;
         if (!a.plan) walk(a, dt);
         if (a.plan) plans.add(a.plan);
       }
@@ -638,7 +586,7 @@
     for (const a of crew) {
       if (a.canvas.hidden || (!reflow && !a.plan && !visible.includes(a))) continue;
       a.signal = signalFor(a);
-      place(a);
+      place(a, 18, 33);
       paint(a.canvas, a);
     }
     if (!reduced.matches && visible.length) timer = setTimeout(requestDraw, 40);
