@@ -353,8 +353,8 @@ html[data-theme="dark"] .pixel-world {
     margin-bottom: 1.1rem;
   }
   .town-home .town-heading .research-links {
-    font-size: 0.86rem;
-    gap: 0.2rem 0.45rem;
+    font-size: clamp(0.78rem, 3.85vw, 0.86rem);
+    gap: 0.2rem 0.3rem;
   }
   .pixel-world .town-home article > h2 {
     font-size: 1.28rem;
