@@ -242,7 +242,8 @@
     const walker = document.createTreeWalker(home, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
-      if (!node.textContent.trim() || node.parentElement.closest("script, style, .home-atlas")) continue;
+      // Chrome can return line boxes for the contents of a closed disclosure.
+      if (!node.textContent.trim() || node.parentElement.closest("script, style, .home-atlas, details:not([open])")) continue;
       range.selectNodeContents(node);
       for (const rect of range.getClientRects()) exclude(rect);
     }
