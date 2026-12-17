@@ -8,12 +8,6 @@
         <strong>automated auditing</strong> explores how independent auditors could direct agents to examine sensitive records inside a company and
         bring back evidence they can check and challenge.
       </p>
-      <p id="paper-announcement">
-        Our white paper on automated auditing is coming out <time datetime="2026-12-17">this Thursday, 17 December</time>.
-      </p>
-      <script>
-        if (Date.now() >= Date.parse('2026-12-18T00:00:00+01:00')) document.getElementById('paper-announcement').hidden = true;
-      </script>
       <p style="margin-top: 1rem">
         I coordinate <a href="/ai-oversight-thesis/">Open Book Apertus</a>, a collaboration between ETH Zurich and MIT. We’re working on ways for
         auditors to trace a result in a model’s technical report back to the exact checkpoint and evaluation run that produced it.
@@ -26,16 +20,17 @@
   <section>
     <canvas data-project="debate" aria-hidden="true"></canvas>
     <p>
-      In <a href="/pubs/belief-engine/">Belief Engine</a>, we use LLM agents to simulate how people change their minds during a debate. Each agent
-      keeps a structured memory of the arguments it hears. In the <a href="/pubs/belief-engine/#belief-explorer">interactive demo</a>, you can trace
-      how each argument shapes an agent’s view.
+      In <a href="/pubs/belief-engine/">Belief Engine</a>, we use LLM agents to simulate how people gradually change their minds in a debate. Each
+      agent starts with a prior belief and keeps a structured memory of the arguments it hears. A Bayesian-inspired update rule lets us vary how open
+      the agent is to new evidence and how strongly it holds on to its initial view.
     </p>
   </section>
   <section>
     <canvas data-project="vote" aria-hidden="true"></canvas>
     <p>
-      In <a href="/pubs/llm-voting/">LLM Voting</a>, we evaluated how closely LLM agents matched the choices of 180 voters. To understand what shaped
-      the agents’ votes, we reversed the order of the projects on the ballot. That alone changed the group’s ranking.
+      In <a href="/pubs/llm-voting/">LLM Voting</a>, we compared how LLM agents and 180 people voted on the same 24 community projects. We asked them
+      to approve projects, rank them or divide points among them. Ballot design had a stronger effect on the agents’ choices than on those of human
+      voters.
     </p>
   </section>
 </div>

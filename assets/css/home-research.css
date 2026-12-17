@@ -72,11 +72,6 @@
   padding: 0;
   margin: 0.72rem 0 1rem;
 }
-.town-home #paper-announcement {
-  border-left: 3px solid var(--civic-gold);
-  padding-left: 1rem;
-  font-size: 0.95rem;
-}
 .town-home .town-news,
 .town-home .research-papers {
   list-style: none;
@@ -267,11 +262,6 @@ html[data-theme="dark"] .pixel-world {
 .home-theme:hover {
   opacity: 1;
   color: var(--global-hover-color);
-}
-.town-home #paper-announcement {
-  padding: 0;
-  border: 0;
-  color: var(--global-text-color-light);
 }
 .town-home .agent-aside {
   max-width: 36rem;
@@ -469,9 +459,6 @@ html[data-theme="dark"] .pixel-world {
 }
 .town-research section p {
   margin: 0;
-}
-.town-research section #paper-announcement {
-  margin: 0.55rem 0 0;
 }
 .town-research canvas {
   width: 100%;
