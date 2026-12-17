@@ -50,15 +50,6 @@
   margin-top: 1.75rem;
   pointer-events: none;
 }
-.town-home .town-path {
-  display: grid;
-  align-items: center;
-  grid-template-columns: minmax(0, 1fr) 30px;
-  margin-top: 1.75rem;
-}
-.town-path .town-scene {
-  margin: 0;
-}
 .roaming-agent {
   position: absolute;
   top: 0;
@@ -69,33 +60,6 @@
   image-rendering: pixelated;
   opacity: 0.52;
 }
-.town-motion {
-  border: 0;
-  background: none;
-  width: 40px;
-  height: 44px;
-  flex: none;
-  cursor: pointer;
-  color: var(--global-text-color-light);
-  display: grid;
-  place-items: center;
-}
-.town-motion[hidden] {
-  display: none;
-}
-.town-motion::before {
-  content: "";
-  height: 13px;
-  width: 10px;
-  border-inline: 3px solid currentColor;
-}
-.town-motion[data-state="off"]::before {
-  border: 7px solid transparent;
-  border-left: 11px solid currentColor;
-  width: 0;
-  height: 0;
-}
-.town-home .town-path + h2,
 .town-home .town-scene + h2 {
   border: 0;
   padding: 0;
@@ -214,7 +178,6 @@
   }
 }
 @media print {
-  .town-home .town-path,
   .town-home .town-scene,
   .roaming-agent {
     display: none;
@@ -265,16 +228,8 @@ html[data-theme="dark"] .pixel-world {
   letter-spacing: -0.02em;
   font-weight: 600;
 }
-.pixel-world .town-home .town-path + h2,
 .pixel-world .town-home .town-scene + h2 {
   margin-top: 0.9rem;
-}
-.town-home .town-motion {
-  width: 30px;
-  position: relative;
-  justify-self: end;
-  z-index: 1;
-  opacity: 0.65;
 }
 .town-home .town-heading .research-links {
   align-items: center;
@@ -301,8 +256,7 @@ html[data-theme="dark"] .pixel-world {
   stroke-width: 1.6;
   stroke-linecap: round;
 }
-.home-theme:hover,
-.town-motion:hover {
+.home-theme:hover {
   opacity: 1;
   color: var(--global-hover-color);
 }
@@ -339,9 +293,6 @@ html[data-theme="dark"] .pixel-world {
   }
   .pixel-world .town-home article > h2 {
     font-size: 1.28rem;
-  }
-  .town-home .town-motion {
-    width: 28px;
   }
 }
 @media print {
@@ -390,8 +341,10 @@ html[data-theme="dark"] .pixel-world {
 .atlas-map button:hover canvas {
   transform: translateY(-3px) scale(1.16);
 }
-.town-home:has(.town-motion[data-state="off"]) .atlas-map button canvas {
-  transition: none;
+@media (prefers-reduced-motion: reduce) {
+  .atlas-map button canvas {
+    transition: none;
+  }
 }
 .atlas-nav {
   display: grid;

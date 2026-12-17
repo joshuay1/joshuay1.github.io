@@ -29,13 +29,94 @@
     "..11111..",
     "..22222..",
   ];
+  // Two CSS pixels per cell, on the same grid as the people and robots.
+  const plants = {
+    pine: [
+      "........1........",
+      ".......112.......",
+      ".......122.......",
+      "......11223......",
+      ".....1122233.....",
+      "......32223......",
+      ".....1122223.....",
+      "....112222333....",
+      "...12222333333...",
+      ".....1322333.....",
+      "....112222333....",
+      "...11222232333...",
+      "..1222232333344..",
+      ".222333333344444.",
+      ".....4446544.....",
+      "........65....1..",
+      "...2.1..65...21..",
+      "....2345554433...",
+    ],
+    tree: [
+      "......11111......",
+      "....111112222....",
+      "...11121122223...",
+      "...11222223223...",
+      ".11112272222233..",
+      ".112222222112233.",
+      "1122722211122233.",
+      "12222222222722334",
+      "22223222222223334",
+      ".323333233333344.",
+      "..3444563335444..",
+      ".....4.56554.....",
+      ".......665.......",
+      ".......65.....2..",
+      "....1..65...121..",
+      "..232455554433...",
+    ],
+    bush: [
+      ".......11........",
+      "......11123......",
+      "...112212223.....",
+      "..112272222311...",
+      ".12222232111223..",
+      ".227223322272233.",
+      "13223333322233321",
+      ".344444433344443.",
+    ],
+  };
+  const catWalk = [
+    ".........1....1.",
+    ".1.......11..11.",
+    "11.......112211.",
+    "1.......11111111",
+    "11......11411411",
+    ".211211213355331",
+    "..1112111113332.",
+    "..112211211133..",
+    "..111111111132..",
+    "..21222222233...",
+  ];
+  const catSit = [
+    "........1....1..",
+    "........11..11..",
+    "........112211..",
+    ".......11111111.",
+    ".......11411411.",
+    ".......13355331.",
+    "........113332..",
+    "......12111333..",
+    ".....112111333..",
+    ".....121111133..",
+    ".....111211133..",
+    ".1111222221233..",
+    "..222222233233..",
+  ];
+  const signals = {
+    arrow: ["....1..", ".....1.", "1111111", ".....1.", "....1.."],
+    yes: ["......1", ".....11", "1...11.", "11.11..", ".111..."],
+    heart: [".11.11.", "1111111", ".11111.", "..111..", "...1..."],
+  };
   const home = document.querySelector(".town-home");
   const scenes = [...document.querySelectorAll(".town-home .town-scene")];
-  const toggle = document.querySelector(".town-motion");
-  if (!home || !scenes.length || !toggle) return;
+  if (!home || !scenes.length) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let paused = reduced.matches,
-    frame = 0;
+  let frame = 0;
   const clamp = (x) => Math.max(0, Math.min(1, x));
   const themeButton = document.querySelector(".home-theme");
   const root = document.documentElement;
@@ -186,28 +267,103 @@
       }
       return;
     }
+    function stamp(rows, colors, x, y, facing = 1) {
+      rows.forEach((row, j) => {
+        for (let i = 0; i < row.length; i++) {
+          if (row[i] === ".") continue;
+          const offset = facing === 1 ? i : row.length - i - 1;
+          box(x + offset * 3, y + j * 3, 3, 3, colors[row[i]]);
+        }
+      });
+    }
+    if (person.plant) {
+      const rows = plants[person.plant];
+      const leaves = person.plant === "pine" ? ["#97ddbc", "#51b79b", "#32846f", "#20554e"] : ["#bde48c", "#77c98d", "#409777", "#2b6356"];
+      pixelShadow(27, floor + 1, 23);
+      stamp(rows, ["", ...leaves, "#945540", "#e5aa69", person.berry], 2, floor - rows.length * 3);
+      return;
+    }
+    if (person.cat) {
+      pixelShadow(27, floor + 1, 21);
+      const stride = Math.floor(person.step) % 4;
+      const rows = person.walking ? catWalk.slice() : catSit.slice();
+      if (person.walking) {
+        rows.push(stride % 2 ? "..11.2....2.33.." : "...11.2..2.33...");
+        rows.push(stride % 2 ? "..33.2....2.33.." : "....332..233....");
+        if (stride < 2) rows[0] = ".1.......1....1.";
+      } else if (person.tail % 4 < 0.7) {
+        rows[10] = ".1...111211133..";
+        rows[11] = ".2111222221233..";
+      }
+      stamp(rows, ["", "#ffb566", "#c26a3a", "#ffead1", ink, "#92442f"], 3, floor - rows.length * 3, person.facing);
+      return;
+    }
     const palette = costumes[person.id];
-    actor(27, person.facing, palette, person.walking, person.speaking, person);
-    if (person.speaking) {
-      g.save();
-      g.translate(27, 9);
-      g.scale(0.75, 0.75);
-      speech(0, 0, -person.facing, ["", "", palette ? palette[0] : "#ffcf89", "#6985a1"], person.talk);
-      g.restore();
+    actor(27, person.facing, palette, person.walking, !!person.signal, person);
+    if (person.signal) {
+      const signal = person.signal;
+      const color = signal === "heart" ? "#ffacbc" : palette ? palette[0] : "#ffcf89";
+      if (signal === "chat") {
+        g.save();
+        g.translate(27, 9);
+        g.scale(0.75, 0.75);
+        speech(0, 0, -person.facing, ["", "", color, "#6985a1"], person.plan.time);
+        g.restore();
+      } else {
+        box(12, 6, 30, 15, "#6985a1");
+        box(9, 6, 36, 9, color);
+        box(12, 3, 30, 15, color);
+        box(15, 0, 24, 3, color);
+        box(15, 18, 24, 3, color);
+        box(24 - person.facing * 9, 21, 6, 3, color);
+        stamp(signals[signal], ["", ink], 17, 3, signal === "arrow" ? person.plan.dx : 1);
+      }
     }
   }
 
   const projects = [...home.querySelectorAll("canvas[data-project]")];
-  const costumes = [["#74efc7", "#28877b"], null, ["#c8a4ff", "#7654ae"], ["#91caff", "#4168a5"], null, null];
+  const costumes = [
+    ["#74efc7", "#28877b"],
+    null,
+    ["#c8a4ff", "#7654ae"],
+    ["#91caff", "#4168a5"],
+    null,
+    null,
+    ["#ffce72", "#be743f"],
+    ["#ff9d91", "#c45161"],
+    ["#70e0df", "#3387af"],
+  ];
   const rand = (a, b) => a + Math.random() * (b - a);
   const canvases = [...home.querySelectorAll("canvas[data-town]")];
-  const crew = costumes.slice(0, scenes.length * 2).map((_, id) => {
-    const canvas = canvases[id] || document.createElement("canvas");
+  function sprite() {
+    const canvas = canvases.shift() || document.createElement("canvas");
     canvas.className = "roaming-agent";
     canvas.setAttribute("aria-hidden", "true");
     home.appendChild(canvas);
-    return { id, canvas, step: 0, pause: rand(0, 1.8), talk: 0, cooldown: 0, facing: id % 2 ? -1 : 1 };
+    return canvas;
+  }
+  const crew = [];
+  const gardens = scenes.map((_, index) => {
+    const group = [];
+    const ids = [index * 2, index * 2 + 1, 6 + index];
+    if (!index) ids.push(-1);
+    for (const id of ids) {
+      const a = { id, canvas: sprite(), cat: id === -1, step: 0, tail: 0, pause: rand(0.2, 1.4), cooldown: 0, facing: id % 2 ? -1 : 1 };
+      crew.push(a);
+      group.push(a);
+    }
+    const mirrored = Math.random() < 0.5;
+    const foliage = [index === 1 ? "pine" : "tree", "bush", "pine", "bush"].map((plant) => ({
+      plant,
+      canvas: sprite(),
+      berry: Math.random() < 0.5 ? "#ffb469" : "#ff98a7",
+    }));
+    return { group, foliage, mirrored };
   });
+
+  function place(a) {
+    a.canvas.style.transform = "translate(" + Math.round(a.x - left - 18) + "px," + Math.round(a.y - 33) + "px)";
+  }
 
   // Keep a page-relative map of free space. Scrolling moves the sprites with
   // the content and never requires remeasuring lines or redrawing a page-sized canvas.
@@ -229,12 +385,12 @@
     rows = Math.floor(bounds.height / cell);
     blocked = new Uint8Array(cols * rows);
     // Expand each obstacle by the half-size of the sprite plus breathing room.
-    function exclude(rect) {
+    function exclude(rect, padX = 23, padY = 27) {
       if (!rect.width || !rect.height) return;
-      const x0 = Math.max(0, Math.floor((rect.left - 23) / cell));
-      const x1 = Math.min(cols, Math.ceil((rect.right + 23) / cell));
-      const y0 = Math.max(0, Math.floor((rect.top - bounds.top - 27) / cell));
-      const y1 = Math.min(rows, Math.ceil((rect.bottom - bounds.top + 27) / cell));
+      const x0 = Math.max(0, Math.floor((rect.left - padX) / cell));
+      const x1 = Math.min(cols, Math.ceil((rect.right + padX) / cell));
+      const y0 = Math.max(0, Math.floor((rect.top - bounds.top - padY) / cell));
+      const y1 = Math.min(rows, Math.ceil((rect.bottom - bounds.top + padY) / cell));
       for (let y = y0; y < y1; y++) blocked.fill(1, y * cols + x0, y * cols + x1);
     }
     // Use individual lines so the space beside a short line or heading stays open.
@@ -249,47 +405,77 @@
     }
     home.querySelectorAll("img, button, summary, canvas[data-project], .home-atlas").forEach((el) => exclude(el.getBoundingClientRect()));
     const gaps = scenes.map((el) => el.getBoundingClientRect());
-    for (const a of crew) {
-      const index = Math.floor(a.id / 2);
+    gardens.forEach(({ group, foliage, mirrored }, index) => {
       const gap = gaps[index];
-      const startY = gap.top - bounds.top + gap.height / 2;
-      const side = a.id % 2 ? 1 : -1;
-      const startX = gap.left + gap.width * (0.5 + side * 0.24);
-      // A pair near the publications can meet across the edge of the column.
-      // All other starting points are spread between the gaps and both margins.
-      const meeting = left > 80 && index === 1;
-      const outside = left > 80 && (index === 0 ? a.id % 2 === 1 : a.id % 2 === 0);
+      const y = gap.top - bounds.top + gap.height / 2;
       const above = index ? gaps[index - 1].bottom : bounds.top;
-      let x = startX,
-        y = startY + side * 10;
-      if (meeting) {
-        x = left + side * Math.min(left - 28, 94);
-        y = startY - side * 9;
-      } else if (outside) {
-        x = side < 0 ? left * 0.55 : bounds.right + left * 0.45;
-        y = startY - (gap.top - above) * 0.4;
+      const span = gap.top - above;
+      const sign = mirrored ? -1 : 1;
+      const edge = mirrored ? gap.right : gap.left;
+      const inset = Math.min(48, gap.width * 0.065);
+      const outside = left > 110;
+      const sideX = mirrored ? bounds.right + left * 0.47 : left * 0.53;
+      // Keep an exit to the margins by offsetting one plant from the crossing.
+      function plantAt(plant, x, cy, show) {
+        plant.canvas.hidden = !show || !canWalk(x, cy);
+        if (plant.canvas.hidden) return;
+        plant.x = x;
+        plant.y = cy;
+        place(plant);
+        paint(plant.canvas, plant);
+        const top = cy + bounds.top;
+        exclude({ left: x - 16, right: x + 16, top: top - (plant.plant === "bush" ? 1 : 20), bottom: top + 17, width: 32, height: 37 }, 15, 19);
       }
-      // Follow the document flow when a section expands.
-      const origin = canWalk(x, y) ? { x, y } : { x: startX, y: startY };
-      if (a.origin) {
-        a.x += origin.x - a.origin.x;
-        a.y += origin.y - a.origin.y;
-      }
-      a.origin = origin;
-      if (!canWalk(a.x, a.y)) Object.assign(a, origin);
-      a.goal = null;
-      a.talk = 0;
-      if (meeting && !a.step) {
-        a.goal = { x: left, y: startY };
-        a.speed = rand(15, 22);
-      }
+      plantAt(foliage[0], edge + sign * inset, y + 2, true);
+      const farEdge = edge + sign * gap.width;
+      plantAt(foliage[1], farEdge + sign * (outside ? left * 0.28 : -inset), y + (outside ? 44 : 6), gap.width >= 300);
+      plantAt(foliage[2], sideX, y - span * 0.68, outside);
+      plantAt(foliage[3], sideX - sign * 40, y - span * 0.68 + 9, left > 170);
+      const center = edge + sign * gap.width * (index === 0 || !outside ? 0.43 : 0.5);
+      const separation = Math.min(80, 0.17 * gap.width);
+      group.forEach((a, i) => {
+        const side = i ? 1 : -1;
+        const margin = i === 2 && outside;
+        const extra = i > 1;
+        const visible = i < 2 || a.cat || margin || (index > 0 && gap.width >= 310);
+        let x = center + sign * side * separation;
+        let cy = y + side * 5;
+        if (extra) {
+          x = margin ? sideX : edge + sign * gap.width * 0.79;
+          cy = margin ? y - span * 0.4 : y + 3;
+        }
+        const origin = { x, y: cy };
+        if (a.origin && !a.canvas.hidden) {
+          a.x += x - a.origin.x;
+          a.y += cy - a.origin.y;
+        } else Object.assign(a, origin);
+        a.origin = origin;
+        a.enabled = visible;
+        const approaching = !a.step || (a.goal && a.goal.meeting);
+        a.goal = a.plan = null;
+        a.walking = false;
+        // Start the local pair approaching each other. Subsequent meetings
+        // depend on where everyone actually walks.
+        if (!extra && approaching && !reduced.matches) {
+          a.facing = -sign * side;
+          a.goal = { x: center, y, meeting: true };
+          a.speed = rand(15, 21);
+        }
+      });
+    });
+    // A walker may have crossed into another garden. Check all the plants
+    // before restoring its position after reflow.
+    for (const a of crew) {
+      if (!canWalk(a.x, a.y)) Object.assign(a, a.origin);
+      a.enabled = a.enabled && canWalk(a.origin.x, a.origin.y);
     }
-    // Reflow can squeeze two walkers into the same spot. Their starting
-    // positions are spaced out even when the margins disappear.
-    const crowded = crew.some((a) => crew.some((b) => a !== b && distance(a, b) < 48));
+    const active = crew.filter((a) => a.enabled);
+    const crowded = active.some((a) => active.some((b) => a !== b && distance(a, b) < 46));
+    const placed = [];
     for (const a of crew) {
       if (crowded) Object.assign(a, a.origin);
-      a.canvas.hidden = !canWalk(a.x, a.y);
+      a.canvas.hidden = !a.enabled || placed.some((b) => distance(a, b) < 46);
+      if (!a.canvas.hidden) placed.push(a);
     }
     dirty = false;
   }
@@ -300,9 +486,82 @@
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
 
+  // The walkers agree on a route that both can use, then travel in step.
+  // Check the whole path before displaying an arrow, including other visitors.
+  function roomFor(a, b, dx, dy) {
+    return [a, b].every((p) => {
+      const point = { x: p.x + dx, y: p.y + dy };
+      return canWalk(point.x, point.y) && !crew.some((c) => c !== a && c !== b && !c.canvas.hidden && distance(c, point) < 46);
+    });
+  }
+  function meet(a, b) {
+    if (a.cooldown > 0 || b.cooldown > 0 || b.plan || Math.abs(a.x - b.x) < 32) return false;
+    if (!isFree(a.x, a.y - 16) || !isFree(b.x, b.y - 16)) return false;
+    if (a.cat) return !b.cat && meet(b, a);
+    const plan = { a, b, time: 0, dx: 0, dy: 0, length: 0, wait: b.cat ? 1.9 : 3.2 };
+    if (!b.cat) {
+      for (const dx of [-1, 1]) {
+        for (const slope of [0, -0.25, 0.25]) {
+          const limit = rand(72, 148);
+          let d = 0;
+          while (d < limit && roomFor(a, b, dx * (d + 3), slope * (d + 3))) d += 3;
+          if (d >= 24 && d > plan.length) Object.assign(plan, { dx, dy: slope, length: d });
+        }
+      }
+    }
+    a.facing = a.x < b.x ? 1 : -1;
+    b.facing = -a.facing;
+    a.plan = b.plan = plan;
+    a.goal = b.goal = null;
+    a.walking = b.walking = false;
+    return true;
+  }
+  function followPlan(plan, dt) {
+    const { a, b, dx, dy, wait } = plan;
+    plan.time += dt;
+    if (plan.time < wait) return;
+    const step = Math.min(plan.length, 18 * dt);
+    if (step > 0 && roomFor(a, b, dx * step, dy * step)) {
+      for (const p of [a, b]) {
+        p.x += dx * step;
+        p.y += dy * step;
+        p.facing = dx;
+        p.step += dt * 5;
+        p.walking = true;
+      }
+      plan.length -= step;
+      return;
+    }
+    for (const p of [a, b]) {
+      p.plan = null;
+      p.cooldown = rand(10, 18);
+      p.pause = rand(0.7, 2.2);
+      p.walking = false;
+    }
+    a.facing = a.x < b.x ? -1 : 1;
+    b.facing = -a.facing;
+  }
+  function signalFor(a) {
+    const plan = a.plan;
+    if (!plan || a.cat || plan.time >= plan.wait) return null;
+    if (plan.b.cat) return "heart";
+    if (plan.time < 1.6) return a === plan.a ? (plan.dx ? "arrow" : "chat") : null;
+    return a === plan.b ? "yes" : null;
+  }
+
   // Probe in every direction, shortening a walk at the first obstacle.
   // A slight preference for continuing forward keeps turns unhurried.
   function chooseWalk(a) {
+    // Occasionally seek out an available neighbour instead of passing by.
+    if (a.cooldown <= 0 && Math.random() < 0.45) {
+      const near = crew.find((b) => b !== a && !b.canvas.hidden && !b.plan && b.cooldown <= 0 && distance(a, b) < 190 && Math.abs(a.x - b.x) > 52);
+      if (near) {
+        a.goal = { x: near.x, y: near.y };
+        a.facing = Math.sign(near.x - a.x);
+        a.speed = rand(16, 22);
+        return;
+      }
+    }
     let best = -Infinity;
     const heading = rand(0, Math.PI * 2);
     for (let i = 0; i < 24; i++) {
@@ -321,7 +580,7 @@
         a.goal = goal;
       }
     }
-    a.speed = rand(15, 24);
+    a.speed = a.cat ? rand(22, 31) : rand(15, 24);
     if (!a.goal) a.pause = rand(1, 3);
     else if (Math.abs(a.goal.x - a.x) > 5) a.facing = Math.sign(a.goal.x - a.x);
   }
@@ -329,44 +588,30 @@
     a.walking = false;
     a.cooldown -= dt;
     a.pause -= dt;
-    if (a.talk > 0) {
-      a.talk = Math.max(0, a.talk - dt);
-      if (!a.talk) {
-        a.facing *= -1;
-        a.pause = rand(0.2, 1.2);
-      }
-    }
-    if (a.pause > 0 || a.talk > 0) return;
+    if (a.pause > 0) return;
     if (!a.goal) chooseWalk(a);
     if (!a.goal) return;
     const d = distance(a, a.goal);
-    const step = Math.min(1, (a.speed * dt) / d);
+    const step = d ? Math.min(1, (a.speed * dt) / d) : 1;
     const next = { x: a.x + (a.goal.x - a.x) * step, y: a.y + (a.goal.y - a.y) * step };
     const other = crew.find((b) => b !== a && !b.canvas.hidden && distance(next, b) < 48 && distance(next, b) < distance(a, b));
     if (other) {
-      a.goal = null;
-      a.facing = a.x < other.x ? -1 : 1;
-      a.pause = rand(0.6, 1.6);
-      if (a.cooldown <= 0 && other.cooldown <= 0 && Math.abs(a.x - other.x) > 30 && isFree(a.x, a.y - 16) && isFree(other.x, other.y - 16)) {
-        a.facing *= -1;
-        other.facing = -a.facing;
-        other.goal = null;
-        a.talk = other.talk = 3;
-        a.first = true;
-        other.first = false;
-        a.cooldown = other.cooldown = 21;
+      if (!meet(a, other)) {
+        a.goal = null;
+        a.facing = a.x < other.x ? -1 : 1;
+        a.pause = rand(0.6, 1.6);
       }
       return;
     }
     if (canWalk(next.x, next.y)) {
       a.x = next.x;
       a.y = next.y;
-      a.step += dt * 5;
+      a.step += dt * (a.cat ? 7 : 5);
       a.walking = true;
       if (step < 1) return;
     }
     a.goal = null;
-    a.pause = rand(0.7, 3.4);
+    a.pause = a.cat ? rand(2, 5) : rand(0.7, 3.4);
   }
 
   let previous = 0,
@@ -380,18 +625,23 @@
     const dt = previous ? Math.min(0.08, (time - previous) / 1000) : 0;
     previous = time;
     const top = home.getBoundingClientRect().top;
-    let moving = false;
-    for (const a of crew) {
-      if (a.canvas.hidden) continue;
-      const visible = top + a.y >= -60 && top + a.y <= innerHeight + 60;
-      if (!visible && !reflow) continue;
-      if (!paused && visible) walk(a, dt);
-      a.speaking = a.talk > 0 && (a.first ? a.talk > 1.5 : a.talk <= 1.5);
-      a.canvas.style.transform = "translate(" + Math.round(a.x - left - 18) + "px," + Math.round(a.y - 33) + "px)";
-      paint(a.canvas, a);
-      if (visible) moving = true;
+    const visible = crew.filter((a) => !a.canvas.hidden && top + a.y >= -60 && top + a.y <= innerHeight + 60);
+    if (!reduced.matches) {
+      const plans = new Set();
+      for (const a of visible) {
+        if (a.cat) a.tail += dt;
+        if (!a.plan) walk(a, dt);
+        if (a.plan) plans.add(a.plan);
+      }
+      plans.forEach((plan) => followPlan(plan, dt));
     }
-    if (!paused && moving) timer = setTimeout(requestDraw, 40);
+    for (const a of crew) {
+      if (a.canvas.hidden || (!reflow && !a.plan && !visible.includes(a))) continue;
+      a.signal = signalFor(a);
+      place(a);
+      paint(a.canvas, a);
+    }
+    if (!reduced.matches && visible.length) timer = setTimeout(requestDraw, 40);
   }
   function updateIcons() {
     projects.forEach((c) => paint(c));
@@ -402,21 +652,7 @@
   function requestDraw() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
-  function setMode() {
-    toggle.hidden = false;
-    toggle.dataset.state = paused ? "off" : "on";
-    toggle.title = paused ? "Enable animations" : "Pause animations";
-    toggle.setAttribute("aria-label", toggle.title);
-    requestDraw();
-  }
-  toggle.addEventListener("click", () => {
-    paused = !paused;
-    setMode();
-  });
-  reduced.addEventListener("change", () => {
-    paused = reduced.matches;
-    setMode();
-  });
+  reduced.addEventListener("change", invalidate);
   function invalidate() {
     dirty = true;
     requestDraw();
@@ -527,10 +763,9 @@
     });
     map.hidden = false;
     select(current);
-    if (spinning) window.startPixelGlobe(map, nav, markers, locations, select, current, () => paused, clamp);
+    if (spinning) window.startPixelGlobe(map, nav, markers, locations, select, current, () => reduced.matches, clamp);
     new MutationObserver(() => select(current)).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   }
-  setMode();
   if (new URLSearchParams(location.search).get("view") !== "map") {
     const src = new URL("pixel-globe.js?v=2", document.currentScript.src);
     const script = document.createElement("script");
