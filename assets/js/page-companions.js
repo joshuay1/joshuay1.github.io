@@ -170,10 +170,6 @@
       g.fillStyle = c;
       g.fillRect(Math.round(x), Math.round(y), a, b);
     }
-    function check(x, y, c) {
-      for (let i = 0; i < 4; i++) box(x + i, y + i, 2, 2, c);
-      for (let i = 0; i < 8; i++) box(x + 3 + i, y + 3 - i, 2, 2, c);
-    }
     function pixelShadow(x, y, r) {
       box(x - r, y, 2 * r, 3, shadow);
     }
@@ -257,33 +253,8 @@
       }
     }
     if (canvas.dataset.project) {
-      const icon = canvas.dataset.project;
-      if (icon === "agent") {
-        g.save();
-        g.scale(2, 2);
-        stamp(bot.slice(0, 7), ["", "#74efc7", "#28877b", "#ffffe9", ink], 5, 7);
-        g.restore();
-      }
-      if (icon === "audit") {
-        documentAt(28, 27);
-        lens(46, 39);
-      }
-      if (icon === "debate") {
-        speech(26, 17, -1, ["", "", "#91d9ff", "#58a7dc"], 0);
-        speech(47, 42, 1, ["", "", "#d4bbff", "#a17bde"], 1);
-      }
-      if (icon === "vote") {
-        for (let i = 0; i < 4; i++) box(21 - i * 3, 23 + i * 3, 39, 3, "#99cfe8");
-        box(24, 29, 24, 3, ink);
-        box(26, 6, 20, 24, "#cb8239");
-        box(26, 6, 18, 21, "#fff3cb");
-        check(29, 16, "#237166");
-        for (let i = 0; i < 3; i++) box(51 + i * 3, 32 - 3 * i, 3, 24, "#26548a");
-        box(12, 35, 39, 24, "#568cc1");
-        box(12, 35, 39, 3, "#294567");
-        box(21, 41, 21, 12, "#d7f1f5");
-        [3, 9, 6].forEach((n, i) => box(24 + i * 6, 53 - n, 3, n, "#287378"));
-      }
+      documentAt(28, 27);
+      lens(46, 39);
       return;
     }
     function stamp(rows, colors, x, y, facing = 1) {
@@ -333,10 +304,8 @@
       tab.id = panel.id + "-tab";
       tab.setAttribute("role", "tab");
       tab.setAttribute("aria-controls", panel.id);
-      const icon = document.createElement("canvas");
-      icon.dataset.project = panel.dataset.icon;
-      icon.setAttribute("aria-hidden", "true");
-      tab.append(icon, panel.querySelector("h3").textContent);
+      const heading = panel.querySelector("h3");
+      tab.append(...heading.cloneNode(true).children);
       panel.setAttribute("role", "tabpanel");
       panel.setAttribute("aria-labelledby", tab.id);
       panel.tabIndex = 0;
