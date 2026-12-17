@@ -29,18 +29,14 @@
     "..11111..",
     "..22222..",
   ];
-  const pages = [...document.querySelectorAll(".town-home canvas[data-town]")];
+  const home = document.querySelector(".town-home");
+  const scenes = [...document.querySelectorAll(".town-home .town-scene")];
   const toggle = document.querySelector(".town-motion");
-  if (!pages.length || !toggle) return;
+  if (!home || !scenes.length || !toggle) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let paused = reduced.matches,
     frame = 0;
   const clamp = (x) => Math.max(0, Math.min(1, x));
-  function ease(x) {
-    x = clamp(x);
-    return x * x * (3 - 2 * x);
-  }
-  const mix = (a, b, p) => Math.round(a + (b - a) * p);
   const themeButton = document.querySelector(".home-theme");
   const root = document.documentElement;
   function updateButton() {
@@ -64,24 +60,18 @@
       requestDraw();
     });
   }
-  function paint(canvas, dt) {
-    const width = canvas.clientWidth,
-      height = canvas.clientHeight;
-    if (!width || !height) return;
-    const h = canvas.dataset.project ? 72 : canvas === margin ? Math.round(height / 1.25) : 76,
-      w = canvas.dataset.project ? 72 : Math.round((width * h) / height);
+  function paint(canvas, person) {
+    const w = person ? 54 : 72,
+      h = person ? 78 : 72;
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
     const g = canvas.getContext("2d");
     if (!g) return;
     g.clearRect(0, 0, w, h);
     const dark = root.dataset.theme === "dark";
-    const floor = 64,
+    const floor = person ? 72 : 64,
       ink = "#101a2b",
-      shadow = dark ? "#192739" : "#d8e2e2",
-      mint = "#74efc7",
-      ice = "#91caff",
-      violet = "#c8a4ff";
+      shadow = dark ? "#192739" : "#d8e2e2";
     function box(x, y, a, b, c) {
       g.fillStyle = c;
       g.fillRect(Math.round(x), Math.round(y), a, b);
@@ -196,124 +186,210 @@
       }
       return;
     }
-    const edge = canvas === margin;
-    const span = edge ? h : w;
-    let scene = worlds.get(canvas);
-    const rand = (a, b) => a + Math.random() * (b - a);
-    const costumes = [[mint, "#28877b"], null, [violet, "#7654ae"], [ice, "#4168a5"], null, null];
-    function newcomer(x, d, id) {
-      return { x, d, id, speed: rand(20, 37), step: rand(0, 4), pause: 0, wait: rand(2, 6), lane: rand(-4, 4) };
-    }
-    if (!scene || scene.span !== span) {
-      const start = pages.indexOf(canvas) * 2;
-      const center = span * 0.5;
-      scene = {
-        span,
-        actors: [newcomer(center - Math.min(span * 0.32, 87), 1, start % 6), newcomer(center + Math.min(span * 0.32, 84), -1, (start + 1) % 6)],
-        talk: 0,
-        cool: 0,
-      };
-
-      worlds.set(canvas, scene);
-    }
-    const crew = scene.actors;
-    if (!paused) {
-      scene.cool -= dt;
-      if (scene.talk > 0) {
-        scene.talk -= dt;
-        if (scene.talk <= 0) {
-          for (const a of scene.pair) {
-            a.d *= -1;
-            a.wait = rand(2, 6);
-            a.pause = 0;
-            a.speed = rand(22, 40);
-          }
-          scene.cool = 1.6;
-        }
-      }
-      for (const a of crew) {
-        if (scene.talk > 0 && scene.pair.includes(a)) continue;
-        a.pause -= dt;
-        if (a.pause > 0) continue;
-        a.wait -= dt;
-        if (a.wait < 0) {
-          a.pause = rand(0.25, 1);
-          a.wait = rand(2, 6);
-          if (Math.random() < 0.24 && crew.every((b) => a === b || Math.abs(a.x - b.x) > 110)) a.d *= -1;
-        }
-        a.x += a.speed * dt * a.d;
-        a.step += dt * 8;
-        if (a.x < -26 || a.x > span + 26) {
-          const others = crew.filter((b) => b !== a);
-          const ids = costumes.map((_, i) => i).filter((i) => i !== a.id && !others.some((b) => b.id === i));
-          Object.assign(a, newcomer(a.x < 0 ? -25 : span + 25, a.x < 0 ? 1 : -1, ids[Math.floor(Math.random() * ids.length)]));
-        }
-      }
-      if (scene.talk <= 0 && scene.cool <= 0) {
-        const ordered = crew.slice().sort((a, b) => a.x - b.x);
-        for (let i = 1; i < ordered.length; i++) {
-          const a = ordered[i - 1],
-            b = ordered[i];
-          if (a.d > 0 && b.d < 0 && b.x - a.x < (edge ? 87 : 78) && a.x > 14 && b.x < span - 14) {
-            scene.pair = [a, b];
-            scene.talk = scene.duration = rand(2.2, 3.6);
-            scene.first = Math.random() < 0.5 ? 0 : 1;
-            break;
-          }
-        }
-      }
-    }
-    const talking = scene.talk > 0;
-    const turn = talking ? (scene.duration - scene.talk) / scene.duration : 0;
-    const speaker = talking ? scene.pair[(scene.first + Math.floor(turn * 2)) % 2] : null;
-    for (const [idx, a] of crew.entries()) {
-      const still = paused || (talking && scene.pair.includes(a)) || a.pause > 0;
-      const x = edge ? w * 0.5 + (idx % 2 === 0 ? -1 : 1) * Math.min(22, w * 0.18) + Math.sin(a.x * 0.019) * 6 : a.x;
-      const y = edge ? a.x + 19 : 66 + a.lane;
-      const facing = edge ? (idx % 2 === 0 ? 1 : -1) : a.d;
+    const palette = costumes[person.id];
+    actor(27, person.facing, palette, person.walking, person.speaking, person);
+    if (person.speaking) {
       g.save();
-      g.translate(0, Math.round(y) - floor);
-      actor(Math.round(x), facing, costumes[a.id], !still, a === speaker, a);
+      g.translate(27, 9);
+      g.scale(0.75, 0.75);
+      speech(0, 0, -person.facing, ["", "", palette ? palette[0] : "#ffcf89", "#6985a1"], person.talk);
       g.restore();
-      if (a === speaker) {
-        const bx = edge ? x + facing * 25 : (scene.pair[0].x + scene.pair[1].x) / 2;
-        const by = edge ? y - 42 : 20;
-        g.save();
-        g.translate(Math.round(bx), Math.round(by));
-        g.scale(0.75, 0.75);
-        speech(0, 0, -facing, ["", "", costumes[a.id] ? costumes[a.id][0] : "#ffcf89", "#6985a1"], turn * 3);
-        g.restore();
-      }
     }
   }
-  const worlds = new WeakMap();
-  const projects = [...document.querySelectorAll("canvas[data-project]")];
-  const margin = document.createElement("canvas");
-  margin.className = "roaming-edge";
-  margin.setAttribute("aria-hidden", "true");
-  document.querySelector(".town-home").appendChild(margin);
-  pages.push(margin);
+
+  const projects = [...home.querySelectorAll("canvas[data-project]")];
+  const costumes = [["#74efc7", "#28877b"], null, ["#c8a4ff", "#7654ae"], ["#91caff", "#4168a5"], null, null];
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const canvases = [...home.querySelectorAll("canvas[data-town]")];
+  const crew = costumes.slice(0, scenes.length * 2).map((_, id) => {
+    const canvas = canvases[id] || document.createElement("canvas");
+    canvas.className = "roaming-agent";
+    canvas.setAttribute("aria-hidden", "true");
+    home.appendChild(canvas);
+    return { id, canvas, step: 0, pause: rand(0, 1.8), talk: 0, cooldown: 0, facing: id % 2 ? -1 : 1 };
+  });
+
+  // Keep a page-relative map of free space. Scrolling moves the sprites with
+  // the content and never requires remeasuring lines or redrawing a page-sized canvas.
+  const cell = 6;
+  let cols,
+    rows,
+    blocked,
+    left,
+    dirty = true;
+  function isFree(x, y) {
+    const i = Math.floor(x / cell),
+      j = Math.floor(y / cell);
+    return i >= 0 && i < cols && j >= 0 && j < rows && !blocked[j * cols + i];
+  }
+  function measure() {
+    const bounds = home.getBoundingClientRect();
+    left = bounds.left;
+    cols = Math.floor(root.clientWidth / cell);
+    rows = Math.floor(bounds.height / cell);
+    blocked = new Uint8Array(cols * rows);
+    // Expand each obstacle by the half-size of the sprite plus breathing room.
+    function exclude(rect) {
+      if (!rect.width || !rect.height) return;
+      const x0 = Math.max(0, Math.floor((rect.left - 23) / cell));
+      const x1 = Math.min(cols, Math.ceil((rect.right + 23) / cell));
+      const y0 = Math.max(0, Math.floor((rect.top - bounds.top - 27) / cell));
+      const y1 = Math.min(rows, Math.ceil((rect.bottom - bounds.top + 27) / cell));
+      for (let y = y0; y < y1; y++) blocked.fill(1, y * cols + x0, y * cols + x1);
+    }
+    // Use individual lines so the space beside a short line or heading stays open.
+    const range = document.createRange();
+    const walker = document.createTreeWalker(home, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent.trim() || node.parentElement.closest("script, style, .home-atlas")) continue;
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) exclude(rect);
+    }
+    home.querySelectorAll("img, button, summary, canvas[data-project], .home-atlas").forEach((el) => exclude(el.getBoundingClientRect()));
+    const gaps = scenes.map((el) => el.getBoundingClientRect());
+    for (const a of crew) {
+      const index = Math.floor(a.id / 2);
+      const gap = gaps[index];
+      const startY = gap.top - bounds.top + gap.height / 2;
+      const side = a.id % 2 ? 1 : -1;
+      const startX = gap.left + gap.width * (0.5 + side * 0.24);
+      // A pair near the publications can meet across the edge of the column.
+      // All other starting points are spread between the gaps and both margins.
+      const meeting = left > 80 && index === 1;
+      const outside = left > 80 && (index === 0 ? a.id % 2 === 1 : a.id % 2 === 0);
+      const above = index ? gaps[index - 1].bottom : bounds.top;
+      let x = startX,
+        y = startY + side * 10;
+      if (meeting) {
+        x = left + side * Math.min(left - 28, 94);
+        y = startY - side * 9;
+      } else if (outside) {
+        x = side < 0 ? left * 0.55 : bounds.right + left * 0.45;
+        y = startY - (gap.top - above) * 0.4;
+      }
+      // Follow changes in the flow of the document when a section expands.
+      if (a.origin) {
+        a.x += x - a.origin.x;
+        a.y += y - a.origin.y;
+      }
+      a.origin = { x, y };
+      if (!a.x || !canWalk(a.x, a.y)) {
+        if (canWalk(x, y)) Object.assign(a, { x, y });
+        else Object.assign(a, { x: startX, y: startY });
+      }
+      a.canvas.hidden = !canWalk(a.x, a.y);
+      a.goal = null;
+      a.talk = 0;
+      if (meeting && !a.step) {
+        a.goal = { x: left, y: startY };
+        a.speed = rand(15, 22);
+      }
+    }
+    dirty = false;
+  }
+  function canWalk(x, y) {
+    return x >= 24 && x <= cols * cell - 24 && y >= 36 && y <= rows * cell - 24 && isFree(x, y);
+  }
+  function distance(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+  // Probe in every direction, shortening a walk at the first obstacle.
+  // A slight preference for continuing forward keeps turns unhurried.
+  function chooseWalk(a) {
+    let best = -Infinity;
+    const heading = rand(0, Math.PI * 2);
+    for (let i = 0; i < 24; i++) {
+      const angle = heading + (i * Math.PI) / 12;
+      const dx = Math.cos(angle),
+        dy = Math.sin(angle);
+      const limit = rand(80, 245);
+      let d = 0;
+      while (d < limit && canWalk(a.x + dx * (d + 3), a.y + dy * (d + 3))) d += 3;
+      if (d < 30) continue;
+      const goal = { x: a.x + dx * d, y: a.y + dy * d };
+      if (crew.some((b) => b !== a && !b.canvas.hidden && distance(b, goal) < 58)) continue;
+      const score = rand(0, 100) + Math.min(d, 150) * 0.45 + dx * a.facing * 24;
+      if (score > best) {
+        best = score;
+        a.goal = goal;
+      }
+    }
+    a.speed = rand(15, 24);
+    if (!a.goal) a.pause = rand(1, 3);
+    else if (Math.abs(a.goal.x - a.x) > 5) a.facing = Math.sign(a.goal.x - a.x);
+  }
+  function walk(a, dt) {
+    a.walking = false;
+    a.cooldown -= dt;
+    a.pause -= dt;
+    if (a.talk > 0) {
+      a.talk = Math.max(0, a.talk - dt);
+      if (!a.talk) {
+        a.facing *= -1;
+        a.pause = rand(0.2, 1.2);
+      }
+    }
+    if (a.pause > 0 || a.talk > 0) return;
+    if (!a.goal) chooseWalk(a);
+    if (!a.goal) return;
+    const d = distance(a, a.goal);
+    const step = Math.min(1, (a.speed * dt) / d);
+    const next = { x: a.x + (a.goal.x - a.x) * step, y: a.y + (a.goal.y - a.y) * step };
+    const other = crew.find((b) => b !== a && !b.canvas.hidden && distance(next, b) < 48 && distance(next, b) < distance(a, b));
+    if (other) {
+      a.goal = null;
+      a.facing = a.x < other.x ? -1 : 1;
+      a.pause = rand(0.6, 1.6);
+      if (a.cooldown <= 0 && other.cooldown <= 0 && Math.abs(a.x - other.x) > 30 && isFree(a.x, a.y - 16) && isFree(other.x, other.y - 16)) {
+        a.facing *= -1;
+        other.facing = -a.facing;
+        other.goal = null;
+        a.talk = other.talk = 3;
+        a.first = true;
+        other.first = false;
+        a.cooldown = other.cooldown = 21;
+      }
+      return;
+    }
+    if (canWalk(next.x, next.y)) {
+      a.x = next.x;
+      a.y = next.y;
+      a.step += dt * 5;
+      a.walking = true;
+      if (step < 1) return;
+    }
+    a.goal = null;
+    a.pause = rand(0.7, 3.4);
+  }
+
   let previous = 0,
     timer;
   function draw(time) {
     frame = 0;
     clearTimeout(timer);
+    if (document.hidden) return;
+    const reflow = dirty;
+    if (reflow) measure();
     const dt = previous ? Math.min(0.08, (time - previous) / 1000) : 0;
     previous = time;
-    const gutter = document.querySelector(".town-home").getBoundingClientRect().left - 20;
-    margin.style.display = gutter >= 145 && !paused ? "block" : "none";
-    margin.style.width = Math.min(235, gutter) + "px";
+    const top = home.getBoundingClientRect().top;
     let moving = false;
-    for (const c of pages) {
-      const r = c.getBoundingClientRect();
-      if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
-      paint(c, dt);
-      moving = true;
+    for (const a of crew) {
+      if (a.canvas.hidden) continue;
+      const visible = top + a.y >= -60 && top + a.y <= innerHeight + 60;
+      if (!visible && !reflow) continue;
+      if (!paused && visible) walk(a, dt);
+      a.speaking = a.talk > 0 && (a.first ? a.talk > 1.5 : a.talk <= 1.5);
+      a.canvas.style.transform = "translate(" + Math.round(a.x - left - 18) + "px," + Math.round(a.y - 33) + "px)";
+      paint(a.canvas, a);
+      if (visible) moving = true;
     }
-    if (!paused && moving && !document.hidden) timer = setTimeout(requestDraw, 40);
+    if (!paused && moving) timer = setTimeout(requestDraw, 40);
   }
   function updateIcons() {
-    projects.forEach((c) => paint(c, 0));
+    projects.forEach((c) => paint(c));
     requestDraw();
   }
   updateIcons();
@@ -336,18 +412,18 @@
     paused = reduced.matches;
     setMode();
   });
-  window.addEventListener(
-    "scroll",
-    () => {
-      requestDraw();
-    },
-    { passive: true }
-  );
-  window.addEventListener("resize", requestDraw);
-  window.addEventListener("load", requestDraw);
-  const sizes = new ResizeObserver(requestDraw);
-  sizes.observe(document.querySelector(".town-home"));
-  pages.forEach((el) => sizes.observe(el));
+  function invalidate() {
+    dirty = true;
+    requestDraw();
+  }
+  window.addEventListener("scroll", requestDraw, { passive: true });
+  window.addEventListener("resize", invalidate);
+  window.addEventListener("load", invalidate);
+  home.addEventListener("toggle", invalidate, true);
+  if (document.fonts) document.fonts.ready.then(invalidate);
+  const sizes = new ResizeObserver(invalidate);
+  sizes.observe(home);
+  scenes.forEach((el) => sizes.observe(el));
   new MutationObserver(updateIcons).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   function setupAtlas() {
     const map = document.querySelector(".atlas-map");
