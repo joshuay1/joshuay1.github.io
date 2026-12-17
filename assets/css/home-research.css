@@ -304,6 +304,10 @@ html[data-theme="dark"] .pixel-world {
 .town-home .town-heading .research-links {
   align-items: center;
 }
+.town-home .town-heading .research-links a {
+  /* Keep link sizes in sync with the row when the viewport narrows. */
+  transition-property: color !important;
+}
 .home-theme {
   display: grid;
   place-items: center;
