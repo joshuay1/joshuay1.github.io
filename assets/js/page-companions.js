@@ -746,11 +746,11 @@
     });
     map.hidden = false;
     select(current);
-    if (spinning) window.startPixelGlobe(map, nav, markers, locations, select, current, () => reduced.matches, clamp);
+    if (spinning) window.startPixelGlobe(map, nav, markers, locations, select, current, reduced, clamp);
     new MutationObserver(() => select(current)).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   }
   if (new URLSearchParams(location.search).get("view") !== "map") {
-    const src = new URL("pixel-globe.js?v=2", document.currentScript.src);
+    const src = new URL("pixel-globe.js?v=3", document.currentScript.src);
     const script = document.createElement("script");
     script.src = src.href;
     script.onload = script.onerror = setupAtlas;

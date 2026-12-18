@@ -1,17 +1,18 @@
-window.startPixelGlobe = function globePreview(map, nav, markers, locations, select, initial, isPaused, clamp) {
+window.startPixelGlobe = function globePreview(map, nav, markers, locations, select, initial, reduced, clamp) {
   const globe = document.createElement("canvas");
   globe.width = globe.height = 144;
   globe.setAttribute("aria-hidden", "true");
-  const hint = document.createElement("div");
-  hint.className = "orbit-hint";
-  hint.textContent = "Drag to spin · Tap an agent";
-  nav.after(hint);
+  const caption = nav.querySelector("[aria-live]");
   map.tabIndex = 0;
-  map.setAttribute("aria-label", "Spin the globe or use the left and right arrow keys to explore places");
+  map.setAttribute("role", "group");
+  map.setAttribute("aria-label", "Globe. Use the arrows to change places and Space to pause or resume.");
   map.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
       fly(active + (e.key === "ArrowRight" ? 1 : -1));
+    } else if (e.target === map && e.key === " ") {
+      e.preventDefault();
+      if (!e.repeat) toggleTour();
     }
   });
   map.classList.add("orbit");
@@ -23,8 +24,8 @@ window.startPixelGlobe = function globePreview(map, nav, markers, locations, sel
   const rad = Math.PI / 180,
     size = 72,
     R = 59;
-  let lon = -33,
-    lat = 34,
+  let lon = locations[initial][0],
+    lat = locations[initial][1],
     active = initial,
     raf = 0,
     drag = null,
@@ -132,33 +133,122 @@ window.startPixelGlobe = function globePreview(map, nav, markers, locations, sel
     }
     return near;
   }
+  // Spread nearby camera centres a little. The pins stay on their real coordinates.
+  const east = [...places].sort((a, b) => a.lng - b.lng);
+  const route = east.map(({ i, lng }, j) => {
+    const before = wrap(lng - east[(j + east.length - 1) % east.length].lng);
+    const after = wrap(east[(j + 1) % east.length].lng - lng);
+    return { i, center: lng + Math.max(-9, Math.min(9, (after - before) / 8)) };
+  });
+  let visible = false,
+    paused = false,
+    keyboard = false,
+    flight = null,
+    speed = 0,
+    last = 0,
+    resumeAt = 0,
+    timer = 0;
+
   function change(i) {
-    update();
+    if (i === active) return;
     active = i;
     select(i);
   }
-  function fly(index) {
+  function move(i, center, auto) {
+    const dx = wrap(center - lon),
+      dy = locations[i][1] - lat;
+    const duration = auto ? 3400 + Math.hypot(dx, dy) * 13 : Math.min(970, 320 + Math.abs(dx) * 4.2);
+    flight = { i, auto, dx, dy, from: lon, base: lat, duration, time: 0 };
+  }
+  function schedule() {
     cancelAnimationFrame(raf);
-    const i = (index + locations.length) % locations.length;
-    const start = performance.now(),
-      from = lon,
-      dy = locations[i][1] - lat,
-      base = lat,
-      dx = wrap(locations[i][0] - lon);
-    change(i);
-    function tick(now) {
-      const t = isPaused() ? 1 : clamp((now - start) / Math.min(970, 320 + Math.abs(dx) * 4.2));
-      const p = t * t * (3 - 2 * t);
-      lon = from + dx * p;
-      lat = base + dy * p;
-      draw();
-      if (t < 1) raf = requestAnimationFrame(tick);
+    clearTimeout(timer);
+    last = 0;
+    if (!visible || document.hidden || reduced.matches || drag) return;
+    if (!speed && (!flight || flight.auto)) {
+      if (paused || keyboard) return;
+      const delay = resumeAt - performance.now();
+      if (delay > 0) {
+        timer = setTimeout(schedule, delay);
+        return;
+      }
+      caption.setAttribute("aria-live", "off");
     }
-    tick(start);
+    raf = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    const dt = last ? Math.min(64, now - last) : 0;
+    // The projection is computed per pixel. Limit automatic rotation to about 30 fps.
+    if (last && dt < 32 && flight?.auto) {
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    last = now;
+    if (speed) {
+      lon += dt * speed;
+      speed *= Math.exp(-dt / 205);
+      follow();
+      if (Math.abs(speed) < 0.012) {
+        speed = 0;
+        schedule();
+        return;
+      }
+    } else {
+      if (!flight) {
+        const next = route[(route.findIndex((stop) => stop.i === active) + 1) % route.length];
+        move(next.i, next.center, true);
+      }
+      const f = flight;
+      f.time += dt;
+      const t = clamp(f.time / f.duration);
+      // Ease through the crossing and keep turning slowly as each place comes into view.
+      const u = f.auto ? clamp((t - 0.2) / 0.6) : t;
+      const ease = u * u * (3 - 2 * u);
+      const drift = f.auto ? Math.max(-10, Math.min(10, f.dx)) : 0;
+      lon = wrap(f.from + drift * t + (f.dx - drift) * ease);
+      lat = f.base + f.dy * ease;
+      if (t >= 0.5) change(f.i);
+      draw();
+      if (t === 1) {
+        flight = null;
+        if (!f.auto) {
+          schedule();
+          return;
+        }
+      }
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function interrupt() {
+    cancelAnimationFrame(raf);
+    clearTimeout(timer);
+    flight = null;
+    speed = 0;
+    caption.setAttribute("aria-live", "polite");
+  }
+  function fly(index) {
+    interrupt();
+    const i = (index + locations.length) % locations.length;
+    change(i);
+    resumeAt = performance.now() + 6500;
+    if (reduced.matches) {
+      [lon, lat] = locations[i];
+      draw();
+    } else {
+      move(i, locations[i][0], false);
+      schedule();
+    }
+  }
+  function toggleTour() {
+    if (reduced.matches) return;
+    paused = !paused && !keyboard;
+    keyboard = false;
+    resumeAt = 0;
+    schedule();
   }
   map.addEventListener("pointerdown", (e) => {
     if (drag || e.button !== 0) return;
-    cancelAnimationFrame(raf);
+    interrupt();
     block = false;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, l: lon, b: lat, time: e.timeStamp, speed: 0 };
   });
@@ -185,39 +275,46 @@ window.startPixelGlobe = function globePreview(map, nav, markers, locations, sel
   }
   function finish(e) {
     if (!drag || drag.id !== e.pointerId) return;
-    let speed = isPaused() || e.timeStamp - drag.time > 85 ? 0 : Math.max(-0.55, Math.min(0.55, drag.speed));
+    if (block && !reduced.matches && e.timeStamp - drag.time <= 85) speed = Math.max(-0.55, Math.min(0.55, drag.speed));
     drag = null;
-    if (!block) return;
-    let last = performance.now();
-    function coast(now) {
-      const dt = Math.min(45, now - last);
-      last = now;
-      lon += dt * speed;
-      speed *= Math.exp(-dt / 205);
-      follow();
-      if (!isPaused() && Math.abs(speed) > 0.012) raf = requestAnimationFrame(coast);
-    }
-    coast(last);
+    resumeAt = performance.now() + 6500;
+    schedule();
   }
   window.addEventListener("pointerup", finish);
   window.addEventListener("pointercancel", finish);
-  function update() {
-    hint.textContent = "Drag to spin · Tap an agent";
-  }
+  map.addEventListener("click", (e) => {
+    if (!block && !e.target.closest("button")) toggleTour();
+  });
   markers.forEach((b, i) =>
     b.addEventListener("click", (e) => {
-      if (!block || !e.detail) {
-        update();
-        fly(i);
-      }
+      if (!block || !e.detail) fly(i);
     })
   );
-  nav.querySelectorAll("button").forEach((b, i) =>
-    b.addEventListener("click", () => {
-      update();
-      fly(active < 0 ? (i ? 0 : locations.length - 1) : active + (i ? 1 : -1));
-    })
-  );
+  nav.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => fly(active + (i ? 1 : -1))));
+  const atlas = map.parentElement;
+  atlas.addEventListener("focusin", (e) => {
+    keyboard = e.target.matches(":focus-visible");
+    schedule();
+  });
+  atlas.addEventListener("focusout", (e) => {
+    if (!atlas.contains(e.relatedTarget)) {
+      keyboard = false;
+      schedule();
+    }
+  });
+  document.addEventListener("visibilitychange", schedule);
+  reduced.addEventListener("change", () => {
+    interrupt();
+    if (reduced.matches) {
+      [lon, lat] = locations[active];
+      draw();
+    }
+    schedule();
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  }).observe(map);
   new ResizeObserver(draw).observe(map);
   draw();
 };

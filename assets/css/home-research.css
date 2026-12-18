@@ -509,12 +509,6 @@ html[data-theme="dark"] .pixel-world {
   background: var(--marker);
   clip-path: polygon(0 0, 100% 0, 100% 40%, 75% 40%, 75% 70%, 60% 70%, 60% 100%, 40% 100%, 40% 70%, 25% 70%, 25% 40%, 0 40%);
 }
-.orbit-hint {
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--global-text-color-light);
-  margin: 0 0 1.15rem;
-}
 @media (max-width: 440px) {
   .atlas-map.orbit button canvas {
     width: 19px;
@@ -682,28 +676,27 @@ html[data-theme="dark"] .audit-window {
     height: 48px;
   }
 }
-.home-atlas .orbit + .atlas-nav {
-  display: block;
-  margin-top: 0;
+.orbit + .atlas-nav {
+  max-width: 24rem;
+  margin-bottom: 1rem;
 }
-.orbit + .atlas-nav button {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
-}
-.orbit + .atlas-nav button:focus-visible {
-  position: static;
-  width: 44px;
-  height: 44px;
-  clip-path: none;
+.orbit + .atlas-nav button:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
 .orbit + .atlas-nav div {
-  min-height: 4.8rem;
+  min-height: 3.8rem;
 }
-.orbit-hint {
-  margin: 0.25rem 0 1rem;
+@media (prefers-reduced-motion: no-preference) {
+  .orbit + .atlas-nav p:not([hidden]) {
+    animation: place-arrive 300ms ease-out;
+  }
+  @keyframes place-arrive {
+    from {
+      opacity: 0.45;
+      transform: translateY(3px);
+    }
+  }
 }
 .orbit:focus-visible {
   outline: 2px solid var(--global-link-color);
