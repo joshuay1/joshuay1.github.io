@@ -179,7 +179,7 @@ window.startPixelGlobe = function globePreview(map, nav, markers, locations, sel
   function tick(now) {
     const dt = last ? Math.min(64, now - last) : 0;
     // The projection is computed per pixel. Limit automatic rotation to about 30 fps.
-    if (last && dt < 32 && flight?.auto) {
+    if (last && dt < 32 && flight && flight.auto) {
       raf = requestAnimationFrame(tick);
       return;
     }
